@@ -1,0 +1,24 @@
+我在控制台没有看到华为云iam认证和连接信息呢，以及我点击http://localhost:9090/api/auth/register 连接，网页得到"code":500,"message":"服务器内部错误","data":null} 信息
+
+第五次问题：
+我按照流程操作
+1. 确保 index.html 中引用: <script src="js/api-store.js">
+  2. 启动后端:
+     cd backend
+     mvn spring-boot:run
+  3. 观察控制台日志（启动时自动显示）：
+     ============================================================
+       工业管理 MiniApp 后端启动完成
+       本地服务端口:   http://localhost:9090
+       xDM-F 地址:     https://dme.cn-north-4.huaweicloud.com
+       IAM 端点:       https://iam.cn-north-4.myhuaweicloud.com
+       IAM 用户:       partner
+       正在预获取华为云 IAM Token ...
+       IAM Token 获取成功!             ← 看到此行说明华为云连接正常
+       xDM-F 连接就绪，可以正常使用
+     ============================================================
+     如果看到 "IAM Token 获取失败" → 检查网络和 IAM 配置
+  4. 用浏览器打开 index.html
+  5. 注册用户 → 登录 → 使用系统
+
+但是我在前端界面进行添加操作的时候，不论是在设备管理、物料、工序、工艺都会显示添加成功，但是前端页面没有显示刚才添加的内容。

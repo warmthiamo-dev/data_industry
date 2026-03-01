@@ -1,0 +1,2592 @@
+---
+tags: []
+basePath: "/"
+swagger: "2.0"
+paths:
+  /rdm_eb2541c62be04cc19c29bfefc76c160e_app/services/dynamic/api/Classfiy_part_new/find:
+    post:
+      parameters:
+      - name: "curPage"
+        type: "integer"
+        description: "当前页"
+        in: "query"
+        required: false
+        schema: null
+        example: null
+      - name: "pageSize"
+        type: "integer"
+        description: "每页大小"
+        in: "query"
+        required: false
+        schema: null
+        example: null
+      - name: "totalRows"
+        type: "integer"
+        description: "总行数"
+        in: "query"
+        required: false
+        schema: null
+        example: null
+      - name: "totalPages"
+        type: "integer"
+        description: "总页数"
+        in: "query"
+        required: false
+        schema: null
+        example: null
+      - name: "limit"
+        type: "integer"
+        description: "每页显示条目数量，limit和offset均传正确的数值时才起作用，且优先级高于pageSize和curPage"
+        in: "query"
+        required: false
+        schema: null
+        example: null
+      - name: "offset"
+        type: "integer"
+        description: "偏移量，limit和offset均传正确的数值时才起作用，且优先级高于pageSize和curPage"
+        in: "query"
+        required: false
+        schema: null
+        example: null
+      - name: "body"
+        in: "body"
+        required: true
+        schema:
+          $ref: "#/definitions/RDMParamVOQueryRequestVo"
+        example: null
+      tags:
+      - "Classfiy_part_new"
+      description: "根据数据实体实例数据入参精确查询实例数据且支持分页"
+      consumes: []
+      operationId: "Classfiy_part_new_find"
+      responses:
+        "200":
+          description: "OK"
+          schema:
+            type: "array"
+            items:
+              $ref: "#/definitions/Classfiy_part_newViewDTO"
+      summary: "XDM_分页查询Classfiy_part_new"
+  /rdm_eb2541c62be04cc19c29bfefc76c160e_app/services/dynamic/api/Classfiy_part_new/save:
+    post:
+      parameters:
+      - name: "body"
+        in: "body"
+        required: true
+        schema:
+          $ref: "#/definitions/RDMParamVOListClassfiy_part_newSaveDTO"
+        example: null
+      tags:
+      - "Classfiy_part_new"
+      description: "根据对象的唯一键， 更新对象入参传入的字段信息"
+      consumes: []
+      operationId: "Classfiy_part_new_save"
+      responses:
+        "200":
+          description: "OK"
+          schema:
+            type: "integer"
+            format: "int32"
+      summary: "XDM_根据唯一键导入创建或更新Classfiy_part_new指定字段信息"
+  /rdm_eb2541c62be04cc19c29bfefc76c160e_app/services/dynamic/api/Classfiy_part_new/getAllParentList:
+    post:
+      parameters:
+      - name: "body"
+        in: "body"
+        required: true
+        schema:
+          $ref: "#/definitions/RDMParamVOQueryParentDTO"
+        example: null
+      tags:
+      - "Classfiy_part_new"
+      description: "根据对象唯一键，逐层获取对象父项及其List属性，直至顶层"
+      consumes: []
+      operationId: "Classfiy_part_new_getAllParentList"
+      responses:
+        "200":
+          description: "OK"
+          schema:
+            type: "array"
+            items:
+              $ref: "#/definitions/Classfiy_part_newQueryViewDTO"
+      summary: "XDM_获取Classfiy_part_new所有父项"
+  /rdm_eb2541c62be04cc19c29bfefc76c160e_app/services/dynamic/api/Classfiy_part_new/staticsPage:
+    post:
+      parameters:
+      - name: "curPage"
+        type: "integer"
+        description: "当前页"
+        in: "query"
+        required: false
+        schema: null
+        example: null
+      - name: "pageSize"
+        type: "integer"
+        description: "每页大小"
+        in: "query"
+        required: false
+        schema: null
+        example: null
+      - name: "totalRows"
+        type: "integer"
+        description: "总行数"
+        in: "query"
+        required: false
+        schema: null
+        example: null
+      - name: "totalPages"
+        type: "integer"
+        description: "总页数"
+        in: "query"
+        required: false
+        schema: null
+        example: null
+      - name: "limit"
+        type: "integer"
+        description: "每页显示条目数量，limit和offset均传正确的数值时才起作用，且优先级高于pageSize和curPage"
+        in: "query"
+        required: false
+        schema: null
+        example: null
+      - name: "offset"
+        type: "integer"
+        description: "偏移量，limit和offset均传正确的数值时才起作用，且优先级高于pageSize和curPage"
+        in: "query"
+        required: false
+        schema: null
+        example: null
+      - name: "body"
+        in: "body"
+        required: true
+        schema:
+          $ref: "#/definitions/RDMParamVOQueryRequestStaticsVo"
+        example: null
+      tags:
+      - "Classfiy_part_new"
+      description: "支持分组和简单函数分页统计"
+      consumes: []
+      operationId: "Classfiy_part_new_staticsPage"
+      responses:
+        "200":
+          description: "OK"
+          schema:
+            type: "array"
+            items:
+              type: "object"
+      summary: "XDM_统计分页查询Classfiy_part_new"
+  /rdm_eb2541c62be04cc19c29bfefc76c160e_app/services/dynamic/api/Classfiy_part_new/saveAll:
+    post:
+      parameters:
+      - name: "body"
+        in: "body"
+        required: true
+        schema:
+          $ref: "#/definitions/RDMParamVOListClassfiy_part_newSaveAllDTO"
+        example: null
+      tags:
+      - "Classfiy_part_new"
+      description: "根据对象的唯一键，更新对象所有字段信息，建议为入参为所有字段信息，如果入参没有传入，则更新为空"
+      consumes: []
+      operationId: "Classfiy_part_new_saveAll"
+      responses:
+        "200":
+          description: "OK"
+          schema:
+            type: "integer"
+            format: "int32"
+      summary: "XDM_根据唯一键导入创建或更新Classfiy_part_new全量字段信息"
+  /rdm_eb2541c62be04cc19c29bfefc76c160e_app/services/dynamic/api/Classfiy_part_new/logicalDeleteByCondition:
+    post:
+      parameters:
+      - name: "body"
+        in: "body"
+        required: true
+        schema:
+          $ref: "#/definitions/RDMParamVODeleteByConditionVo"
+        example: null
+      tags:
+      - "Classfiy_part_new"
+      description: "根据查询条件将查询结果进行软删除"
+      consumes: []
+      operationId: "Classfiy_part_new_logicalDeleteByCondition"
+      responses:
+        "200":
+          description: "OK"
+          schema:
+            type: "integer"
+            format: "int32"
+      summary: "XDM_带条件软删除Classfiy_part_new"
+  /rdm_eb2541c62be04cc19c29bfefc76c160e_app/services/dynamic/api/Classfiy_part_new/statics:
+    post:
+      parameters:
+      - name: "body"
+        in: "body"
+        required: true
+        schema:
+          $ref: "#/definitions/RDMParamVOQueryRequestStaticsVo"
+        example: null
+      tags:
+      - "Classfiy_part_new"
+      description: "支持分组和简单函数统计"
+      consumes: []
+      operationId: "Classfiy_part_new_statics"
+      responses:
+        "200":
+          description: "OK"
+          schema:
+            type: "array"
+            items:
+              type: "object"
+      summary: "XDM_统计查询Classfiy_part_new"
+  /rdm_eb2541c62be04cc19c29bfefc76c160e_app/services/dynamic/api/Classfiy_part_new/query:
+    post:
+      parameters:
+      - name: "curPage"
+        type: "integer"
+        description: "当前页"
+        in: "query"
+        required: false
+        schema: null
+        example: null
+      - name: "pageSize"
+        type: "integer"
+        description: "每页大小"
+        in: "query"
+        required: false
+        schema: null
+        example: null
+      - name: "totalRows"
+        type: "integer"
+        description: "总行数"
+        in: "query"
+        required: false
+        schema: null
+        example: null
+      - name: "totalPages"
+        type: "integer"
+        description: "总页数"
+        in: "query"
+        required: false
+        schema: null
+        example: null
+      - name: "limit"
+        type: "integer"
+        description: "每页显示条目数量，limit和offset均传正确的数值时才起作用，且优先级高于pageSize和curPage"
+        in: "query"
+        required: false
+        schema: null
+        example: null
+      - name: "offset"
+        type: "integer"
+        description: "偏移量，limit和offset均传正确的数值时才起作用，且优先级高于pageSize和curPage"
+        in: "query"
+        required: false
+        schema: null
+        example: null
+      - name: "body"
+        in: "body"
+        required: true
+        schema:
+          $ref: "#/definitions/RDMParamVOQueryRequestVo"
+        example: null
+      tags:
+      - "Classfiy_part_new"
+      description: "根据对象list属性查询对象且支持分页查询"
+      consumes: []
+      operationId: "Classfiy_part_new_query"
+      responses:
+        "200":
+          description: "OK"
+          schema:
+            type: "array"
+            items:
+              $ref: "#/definitions/Classfiy_part_newQueryViewDTO"
+      summary: "XDM_查询Classfiy_part_new"
+  /rdm_eb2541c62be04cc19c29bfefc76c160e_app/services/dynamic/api/Classfiy_part_new/batchDelete:
+    post:
+      parameters:
+      - name: "body"
+        in: "body"
+        required: true
+        schema:
+          $ref: "#/definitions/RDMParamVOPersistObjectIdsModifierDTO"
+        example: null
+      tags:
+      - "Classfiy_part_new"
+      description: "根据对象ID批量删除实例数据"
+      consumes: []
+      operationId: "Classfiy_part_new_batchDelete"
+      responses:
+        "200":
+          description: "OK"
+          schema:
+            type: "integer"
+            format: "int32"
+      summary: "XDM_批量删除Classfiy_part_new"
+  /rdm_eb2541c62be04cc19c29bfefc76c160e_app/services/dynamic/api/Classfiy_part_new/deleteByCondition:
+    post:
+      parameters:
+      - name: "body"
+        in: "body"
+        required: true
+        schema:
+          $ref: "#/definitions/RDMParamVODeleteByConditionVo"
+        example: null
+      tags:
+      - "Classfiy_part_new"
+      description: "根据查询条件将查询结果进行删除"
+      consumes: []
+      operationId: "Classfiy_part_new_deleteByCondition"
+      responses:
+        "200":
+          description: "OK"
+          schema:
+            type: "integer"
+            format: "int32"
+      summary: "XDM_带条件硬删除Classfiy_part_new"
+  /rdm_eb2541c62be04cc19c29bfefc76c160e_app/services/dynamic/api/Classfiy_part_new/batchUpdate:
+    post:
+      parameters:
+      - name: "body"
+        in: "body"
+        required: true
+        schema:
+          $ref: "#/definitions/RDMParamVOListClassfiy_part_newUpdateDTO"
+        example: null
+      tags:
+      - "Classfiy_part_new"
+      description: "根据入参批量更新指定属性，当ID不存在时，不处理传入的实例信息"
+      consumes: []
+      operationId: "Classfiy_part_new_batchUpdate"
+      responses:
+        "200":
+          description: "OK"
+          schema:
+            type: "array"
+            items:
+              $ref: "#/definitions/Classfiy_part_newViewDTO"
+      summary: "XDM_批量更新Classfiy_part_new指定属性"
+  /rdm_eb2541c62be04cc19c29bfefc76c160e_app/services/dynamic/api/Classfiy_part_new/create:
+    post:
+      parameters:
+      - name: "body"
+        in: "body"
+        required: true
+        schema:
+          $ref: "#/definitions/RDMParamVOClassfiy_part_newCreateDTO"
+        example: null
+      tags:
+      - "Classfiy_part_new"
+      description: "根据对象入参创建实例数据"
+      consumes: []
+      operationId: "Classfiy_part_new_create"
+      responses:
+        "200":
+          description: "OK"
+          schema:
+            $ref: "#/definitions/Classfiy_part_newViewDTO"
+      summary: "XDM_创建Classfiy_part_new"
+  /rdm_eb2541c62be04cc19c29bfefc76c160e_app/services/dynamic/api/Classfiy_part_new/logicalDelete:
+    post:
+      parameters:
+      - name: "body"
+        in: "body"
+        required: true
+        schema:
+          $ref: "#/definitions/RDMParamVOPersistObjectIdModifierDTO"
+        example: null
+      tags:
+      - "Classfiy_part_new"
+      description: "根据对象ID将实例数据软删除"
+      consumes: []
+      operationId: "Classfiy_part_new_logicalDelete"
+      responses:
+        "200":
+          description: "OK"
+          schema:
+            type: "integer"
+            format: "int32"
+      summary: "XDM_软删除Classfiy_part_new"
+  /rdm_eb2541c62be04cc19c29bfefc76c160e_app/services/dynamic/api/Classfiy_part_new/saveAs:
+    post:
+      parameters:
+      - name: "body"
+        in: "body"
+        required: true
+        schema:
+          $ref: "#/definitions/RDMParamVOClassfiy_part_newSaveAsDTO"
+        example: null
+      tags:
+      - "Classfiy_part_new"
+      description: "支持对实体的数据实例进行另存操作，用户可指定哪些属性要置空或赋予新的值，其他属性可保持与源实例一致。"
+      consumes: []
+      operationId: "Classfiy_part_new_saveAs"
+      responses:
+        "200":
+          description: "OK"
+          schema:
+            $ref: "#/definitions/Classfiy_part_newViewDTO"
+      summary: "XDM_另存为Classfiy_part_new"
+  /rdm_eb2541c62be04cc19c29bfefc76c160e_app/services/dynamic/api/Classfiy_part_new/batchLogicalDelete:
+    post:
+      parameters:
+      - name: "body"
+        in: "body"
+        required: true
+        schema:
+          $ref: "#/definitions/RDMParamVOPersistObjectIdsModifierDTO"
+        example: null
+      tags:
+      - "Classfiy_part_new"
+      description: "根据对象ID批量将实例数据软删除"
+      consumes: []
+      operationId: "Classfiy_part_new_batchLogicalDelete"
+      responses:
+        "200":
+          description: "OK"
+          schema:
+            type: "integer"
+            format: "int32"
+      summary: "XDM_批量软删除Classfiy_part_new"
+  /rdm_eb2541c62be04cc19c29bfefc76c160e_app/services/dynamic/api/Classfiy_part_new/list:
+    post:
+      parameters:
+      - name: "curPage"
+        type: "integer"
+        description: "当前页"
+        in: "query"
+        required: false
+        schema: null
+        example: null
+      - name: "pageSize"
+        type: "integer"
+        description: "每页大小"
+        in: "query"
+        required: false
+        schema: null
+        example: null
+      - name: "totalRows"
+        type: "integer"
+        description: "总行数"
+        in: "query"
+        required: false
+        schema: null
+        example: null
+      - name: "totalPages"
+        type: "integer"
+        description: "总页数"
+        in: "query"
+        required: false
+        schema: null
+        example: null
+      - name: "limit"
+        type: "integer"
+        description: "每页显示条目数量，limit和offset均传正确的数值时才起作用，且优先级高于pageSize和curPage"
+        in: "query"
+        required: false
+        schema: null
+        example: null
+      - name: "offset"
+        type: "integer"
+        description: "偏移量，limit和offset均传正确的数值时才起作用，且优先级高于pageSize和curPage"
+        in: "query"
+        required: false
+        schema: null
+        example: null
+      - name: "body"
+        in: "body"
+        required: true
+        schema:
+          $ref: "#/definitions/RDMParamVOQueryRequestVo"
+        example: null
+      tags:
+      - "Classfiy_part_new"
+      description: "根据查询条件分页返回模型基本属性信息且不级联查询（不支持扩展属性作为查询条件）"
+      consumes: []
+      operationId: "Classfiy_part_new_list"
+      responses:
+        "200":
+          description: "OK"
+          schema:
+            type: "array"
+            items:
+              $ref: "#/definitions/Classfiy_part_newListViewDTO"
+      summary: "XDM_基础属性查询Classfiy_part_new"
+  /rdm_eb2541c62be04cc19c29bfefc76c160e_app/services/dynamic/api/Classfiy_part_new/count:
+    post:
+      parameters:
+      - name: "body"
+        in: "body"
+        required: true
+        schema:
+          $ref: "#/definitions/RDMParamVOQueryRequestCountVo"
+        example: null
+      tags:
+      - "Classfiy_part_new"
+      description: "根据对象入参属性查询版本全量属性返回总数"
+      consumes: []
+      operationId: "Classfiy_part_new_count"
+      responses:
+        "200":
+          description: "OK"
+          schema:
+            type: "integer"
+            format: "int64"
+      summary: "XDM_获取Classfiy_part_new总数"
+  /rdm_eb2541c62be04cc19c29bfefc76c160e_app/services/dynamic/api/Classfiy_part_new/refresh:
+    post:
+      parameters:
+      - name: "body"
+        in: "body"
+        required: true
+        schema:
+          $ref: "#/definitions/RDMParamVOPersistObjectIdsDTO"
+        example: null
+      tags:
+      - "Classfiy_part_new"
+      description: "根据ID刷新指定节点全路径/父节点的整棵子树所有节点的全路径；如果传空，则刷新整棵树"
+      consumes: []
+      operationId: "Classfiy_part_new_refresh"
+      responses:
+        "200":
+          description: "OK"
+          schema: {}
+      summary: "XDM_刷新Classfiy_part_new树形节点location"
+  /rdm_eb2541c62be04cc19c29bfefc76c160e_app/services/dynamic/api/Classfiy_part_new/batchCreate:
+    post:
+      parameters:
+      - name: "body"
+        in: "body"
+        required: true
+        schema:
+          $ref: "#/definitions/RDMParamVOListClassfiy_part_newCreateDTO"
+        example: null
+      tags:
+      - "Classfiy_part_new"
+      description: "根据对象入参批量创建实例数据"
+      consumes: []
+      operationId: "Classfiy_part_new_batchCreate"
+      responses:
+        "200":
+          description: "OK"
+          schema:
+            type: "array"
+            items:
+              $ref: "#/definitions/Classfiy_part_newViewDTO"
+      summary: "XDM_批量创建Classfiy_part_new"
+  /rdm_eb2541c62be04cc19c29bfefc76c160e_app/services/dynamic/api/Classfiy_part_new/getParent:
+    post:
+      parameters:
+      - name: "body"
+        in: "body"
+        required: true
+        schema:
+          $ref: "#/definitions/RDMParamVOQueryParentDTO"
+        example: null
+      tags:
+      - "Classfiy_part_new"
+      description: "根据子项ID，获取父项以及对应的List属性"
+      consumes: []
+      operationId: "Classfiy_part_new_getParent"
+      responses:
+        "200":
+          description: "OK"
+          schema:
+            $ref: "#/definitions/Classfiy_part_newQueryViewDTO"
+      summary: "XDM_获取Classfiy_part_new单层父项"
+  /rdm_eb2541c62be04cc19c29bfefc76c160e_app/services/dynamic/api/Classfiy_part_new/delete:
+    post:
+      parameters:
+      - name: "body"
+        in: "body"
+        required: true
+        schema:
+          $ref: "#/definitions/RDMParamVOPersistObjectIdModifierDTO"
+        example: null
+      tags:
+      - "Classfiy_part_new"
+      description: "根据对象入参删除实例数据"
+      consumes: []
+      operationId: "Classfiy_part_new_delete"
+      responses:
+        "200":
+          description: "OK"
+          schema:
+            type: "integer"
+            format: "int32"
+      summary: "XDM_删除Classfiy_part_new"
+  /rdm_eb2541c62be04cc19c29bfefc76c160e_app/services/dynamic/api/Classfiy_part_new/batchAddChildNode:
+    post:
+      parameters:
+      - name: "body"
+        in: "body"
+        required: true
+        schema:
+          $ref: "#/definitions/RDMParamVOBatchOperateChildDTO"
+        example: null
+      tags:
+      - "Classfiy_part_new"
+      description: "根据入参的父项ID、子项ID,批量更新子项的ParentID属性为指定父项ID"
+      consumes: []
+      operationId: "Classfiy_part_new_batchAddChildNode"
+      responses:
+        "200":
+          description: "OK"
+          schema:
+            type: "array"
+            items:
+              $ref: "#/definitions/Classfiy_part_newViewDTO"
+      summary: "XDM_批量添加Classfiy_part_new子项"
+  /rdm_eb2541c62be04cc19c29bfefc76c160e_app/services/dynamic/api/Classfiy_part_new/update:
+    post:
+      parameters:
+      - name: "body"
+        in: "body"
+        required: true
+        schema:
+          $ref: "#/definitions/RDMParamVOClassfiy_part_newUpdateDTO"
+        example: null
+      tags:
+      - "Classfiy_part_new"
+      description: "仅更新入参传入的字段信息，当ID不存在时，不处理传入的实例信息"
+      consumes: []
+      operationId: "Classfiy_part_new_update"
+      responses:
+        "200":
+          description: "OK"
+          schema:
+            $ref: "#/definitions/Classfiy_part_newViewDTO"
+      summary: "XDM_更新Classfiy_part_new指定属性"
+  /rdm_eb2541c62be04cc19c29bfefc76c160e_app/services/dynamic/api/Classfiy_part_new/get:
+    post:
+      parameters:
+      - name: "body"
+        in: "body"
+        required: true
+        schema:
+          $ref: "#/definitions/RDMParamVOPersistObjectIdDecryptDTO"
+        example: null
+      tags:
+      - "Classfiy_part_new"
+      description: "根据对象ID获取对象详细信息"
+      consumes: []
+      operationId: "Classfiy_part_new_get"
+      responses:
+        "200":
+          description: "OK"
+          schema:
+            $ref: "#/definitions/Classfiy_part_newViewDTO"
+      summary: "XDM_获取Classfiy_part_new"
+  /rdm_eb2541c62be04cc19c29bfefc76c160e_app/services/dynamic/api/Classfiy_part_new/batchGet:
+    post:
+      parameters:
+      - name: "body"
+        in: "body"
+        required: true
+        schema:
+          $ref: "#/definitions/RDMParamVOPersistObjectIdsDecryptDTO"
+        example: null
+      tags:
+      - "Classfiy_part_new"
+      description: "根据对象ID批量获取对象详细信息"
+      consumes: []
+      operationId: "Classfiy_part_new_batchGet"
+      responses:
+        "200":
+          description: "OK"
+          schema:
+            type: "array"
+            items:
+              $ref: "#/definitions/Classfiy_part_newViewDTO"
+      summary: "XDM_批量获取Classfiy_part_new"
+  /rdm_eb2541c62be04cc19c29bfefc76c160e_app/services/dynamic/api/Classfiy_part_new/deleteNodeRecursively:
+    post:
+      parameters:
+      - name: "body"
+        in: "body"
+        required: true
+        schema:
+          $ref: "#/definitions/RDMParamVOPersistObjectIdModifierDTO"
+        example: null
+      tags:
+      - "Classfiy_part_new"
+      description: "删除当前节点实例根据入参的节点实例id向下递归查询至所有叶子节点实例，将当前节点实例和下层结构整体删除"
+      consumes: []
+      operationId: "Classfiy_part_new_deleteNodeRecursively"
+      responses:
+        "200":
+          description: "OK"
+          schema:
+            type: "integer"
+            format: "int32"
+      summary: "XDM_递归删除Classfiy_part_new当前节点实例直至其所有叶子节点"
+  /rdm_eb2541c62be04cc19c29bfefc76c160e_app/services/dynamic/api/Classfiy_part_new/getRoot:
+    post:
+      parameters:
+      - name: "body"
+        in: "body"
+        required: true
+        schema:
+          $ref: "#/definitions/RDMParamVOPersistObjectIdDTO"
+        example: null
+      tags:
+      - "Classfiy_part_new"
+      description: "根据子项ID，获取根节点"
+      consumes: []
+      operationId: "Classfiy_part_new_getRoot"
+      responses:
+        "200":
+          description: "OK"
+          schema:
+            $ref: "#/definitions/Classfiy_part_newQueryViewDTO"
+      summary: "XDM_获取Classfiy_part_new根节点"
+  /rdm_eb2541c62be04cc19c29bfefc76c160e_app/services/dynamic/api/Classfiy_part_new/getChildList:
+    post:
+      parameters:
+      - name: "curPage"
+        type: "integer"
+        description: "当前页"
+        in: "query"
+        required: false
+        schema: null
+        example: null
+      - name: "pageSize"
+        type: "integer"
+        description: "每页大小"
+        in: "query"
+        required: false
+        schema: null
+        example: null
+      - name: "totalRows"
+        type: "integer"
+        description: "总行数"
+        in: "query"
+        required: false
+        schema: null
+        example: null
+      - name: "totalPages"
+        type: "integer"
+        description: "总页数"
+        in: "query"
+        required: false
+        schema: null
+        example: null
+      - name: "limit"
+        type: "integer"
+        description: "每页显示条目数量，limit和offset均传正确的数值时才起作用，且优先级高于pageSize和curPage"
+        in: "query"
+        required: false
+        schema: null
+        example: null
+      - name: "offset"
+        type: "integer"
+        description: "偏移量，limit和offset均传正确的数值时才起作用，且优先级高于pageSize和curPage"
+        in: "query"
+        required: false
+        schema: null
+        example: null
+      - name: "body"
+        in: "body"
+        required: true
+        schema:
+          $ref: "#/definitions/RDMParamVOQueryChildListDTO"
+        example: null
+      tags:
+      - "Classfiy_part_new"
+      description: "根据入参的父项ID，查询单层子项清单以及对应的list属性"
+      consumes: []
+      operationId: "Classfiy_part_new_getChildList"
+      responses:
+        "200":
+          description: "OK"
+          schema:
+            type: "array"
+            items:
+              $ref: "#/definitions/Classfiy_part_newQueryViewDTO"
+      summary: "XDM_获取Classfiy_part_new单层子项"
+  /rdm_eb2541c62be04cc19c29bfefc76c160e_app/services/dynamic/api/Classfiy_part_new/updateByCondition:
+    post:
+      parameters:
+      - name: "body"
+        in: "body"
+        required: true
+        schema:
+          $ref: "#/definitions/RDMParamVOUpdateByConditionVoClassfiy_part_newUpdateDTO"
+        example: null
+      tags:
+      - "Classfiy_part_new"
+      description: "将查询条件结果按照入参进行更新"
+      consumes: []
+      operationId: "Classfiy_part_new_updateByCondition"
+      responses:
+        "200":
+          description: "OK"
+          schema:
+            type: "array"
+            items:
+              $ref: "#/definitions/Classfiy_part_newViewDTO"
+      summary: "XDM_条件更新Classfiy_part_new"
+  /rdm_eb2541c62be04cc19c29bfefc76c160e_app/services/dynamic/api/Classfiy_part_new/batchRemoveChildNode:
+    post:
+      parameters:
+      - name: "body"
+        in: "body"
+        required: true
+        schema:
+          $ref: "#/definitions/RDMParamVOBatchOperateChildDTO"
+        example: null
+      tags:
+      - "Classfiy_part_new"
+      description: "根据入参的父项ID、子项ID,批量清空子项的ParentID属性"
+      consumes: []
+      operationId: "Classfiy_part_new_batchRemoveChildNode"
+      responses:
+        "200":
+          description: "OK"
+          schema:
+            type: "integer"
+            format: "int32"
+      summary: "XDM_批量移除Classfiy_part_new子项"
+  /rdm_eb2541c62be04cc19c29bfefc76c160e_app/services/dynamic/api/Classfiy_part_new/select:
+    post:
+      parameters:
+      - name: "curPage"
+        type: "integer"
+        description: "当前页"
+        in: "query"
+        required: false
+        schema: null
+        example: null
+      - name: "pageSize"
+        type: "integer"
+        description: "每页大小"
+        in: "query"
+        required: false
+        schema: null
+        example: null
+      - name: "totalRows"
+        type: "integer"
+        description: "总行数"
+        in: "query"
+        required: false
+        schema: null
+        example: null
+      - name: "totalPages"
+        type: "integer"
+        description: "总页数"
+        in: "query"
+        required: false
+        schema: null
+        example: null
+      - name: "limit"
+        type: "integer"
+        description: "每页显示条目数量，limit和offset均传正确的数值时才起作用，且优先级高于pageSize和curPage"
+        in: "query"
+        required: false
+        schema: null
+        example: null
+      - name: "offset"
+        type: "integer"
+        description: "偏移量，limit和offset均传正确的数值时才起作用，且优先级高于pageSize和curPage"
+        in: "query"
+        required: false
+        schema: null
+        example: null
+      - name: "body"
+        in: "body"
+        required: true
+        schema:
+          $ref: "#/definitions/RDMParamVOQueryRequestSelectedVo"
+        example: null
+      tags:
+      - "Classfiy_part_new"
+      description: "根据查询条件及指定属性分页返回"
+      consumes: []
+      operationId: "Classfiy_part_new_select"
+      responses:
+        "200":
+          description: "OK"
+          schema:
+            type: "array"
+            items:
+              type: "object"
+      summary: "XDM_指定返回属性查询Classfiy_part_new"
+definitions:
+  RDMParamVOPersistObjectIdDTO:
+    type: "object"
+    properties:
+      params:
+        $ref: "#/definitions/PersistObjectIdDTO"
+      applicationId:
+        type: "string"
+        description: "应用ID"
+    required: null
+  RDMParamVOListClassfiy_part_newUpdateDTO:
+    type: "object"
+    properties:
+      params:
+        type: "array"
+        extensions:
+          x-constraint:
+            arrayLength: "数组长度小于等于1000"
+        items:
+          $ref: "#/definitions/Classfiy_part_newUpdateDTO"
+      applicationId:
+        type: "string"
+        description: "应用ID"
+    required: null
+  RDMParamVOQueryRequestStaticsVo:
+    type: "object"
+    properties:
+      params:
+        $ref: "#/definitions/QueryRequestStaticsVo"
+      applicationId:
+        type: "string"
+        description: "应用ID"
+    required: null
+  QueryParentDTO:
+    type: "object"
+    properties:
+      childId:
+        type: "string"
+        description: "子ID"
+    required:
+    - "childId"
+  ObjectReferenceParamDTO:
+    type: "object"
+    properties:
+      id:
+        type: "string"
+        description: "ID"
+      clazz:
+        type: "string"
+        description: "类名称"
+    required:
+    - "id"
+  QueryRequestStaticsVo:
+    type: "object"
+    properties:
+      sort:
+        pattern: "ASC|DESC"
+        type: "string"
+        description: "排序方向"
+      orderBy:
+        pattern: "^[0-9a-zA-Z_.]{1,}$"
+        type: "string"
+        description: "排序字段"
+      characterSet:
+        type: "string"
+        description: "sql编码类型"
+        enum:
+        - "SCHINESE_PINYIN_M"
+        - "ARMSCII8"
+        - "ASCII"
+        - "BIG5"
+        - "BINARY"
+        - "CP1250"
+        - "CP1251"
+        - "CP1256"
+        - "CP1257"
+        - "CP850"
+        - "CP852"
+        - "CP866"
+        - "CP932"
+        - "DEC8"
+        - "EUCJPMS"
+        - "EUCKR"
+        - "GB18030"
+        - "GB2312"
+        - "GBK"
+        - "GEOSTD8"
+        - "GREEK"
+        - "HEBREW"
+        - "HP8"
+        - "KEYBCS2"
+        - "KOI8R"
+        - "KOI8U"
+        - "LATIN1"
+        - "LATIN2"
+        - "LATIN5"
+        - "LATIN7"
+        - "MACCE"
+        - "MACROMAN"
+        - "SJIS"
+        - "SWE7"
+        - "TIS620"
+        - "UCS2"
+        - "UJIS"
+        - "UTF16"
+        - "UTF16LE"
+        - "UTF32"
+        - "UTF8"
+        - "UTF8MB4"
+        - "EUC_CN"
+        - "EUC_JP"
+        - "EUC_JIS_2004"
+        - "EUC_KR"
+        - "EUC_TW"
+        - "ISO_8859_5"
+        - "ISO_8859_6"
+        - "ISO_8859_7"
+        - "ISO_8859_8"
+        - "JOHAB"
+        - "LATIN3"
+        - "LATIN4"
+        - "LATIN6"
+        - "LATIN8"
+        - "LATIN9"
+        - "LATIN10"
+        - "MULE_INTERNAL"
+        - "SHIFT_JIS_2004"
+        - "SQL_ASCII"
+        - "UHC"
+        - "WIN866"
+        - "WIN874"
+        - "WIN1250"
+        - "WIN1251"
+        - "WIN1252"
+        - "WIN1253"
+        - "WIN1254"
+        - "WIN1255"
+        - "WIN1256"
+        - "WIN1257"
+        - "WIN1258"
+        - "SCHINESE_STROKE_M"
+        - "SCHINESE_RADICAL_M"
+        - "THAI_CI_AS"
+      orderByTableAlias:
+        type: "string"
+        description: "排序字段的表别名"
+      conditions:
+        type: "array"
+        description: "查询条件"
+        extensions:
+          x-constraint:
+            arrayLength: "数组长度小于等于1000"
+        items:
+          $ref: "#/definitions/QueryCondition"
+      filter:
+        $ref: "#/definitions/QueryCondition"
+      decrypt:
+        type: "boolean"
+        description: "是否加密"
+      sorts:
+        type: "array"
+        description: "排序"
+        extensions:
+          x-constraint:
+            arrayLength: "数组长度小于等于1000"
+        items:
+          $ref: "#/definitions/SortInfo"
+      isNeedTotal:
+        type: "boolean"
+        description: "用于控制是否需要查询总记录数。若为“true”则基于全表扫描数据汇总结果，对性能影响较大，建议为\"false\"。"
+      isPresentAll:
+        type: "boolean"
+        description: "是否需要展示所有参考对象信息"
+      needPresentDetail:
+        type: "array"
+        description: "需要展示详细信息的参考对象"
+        extensions:
+          x-constraint:
+            arrayLength: "数组长度小于等于1000"
+        items:
+          type: "string"
+      entityType:
+        type: "string"
+        description: "实体类型"
+      publicData:
+        type: "string"
+        description: "多租查询参数"
+        enum:
+        - "ONLY_NEED_PUBLIC_DATA"
+        - "EXCLUDE_PUBLIC_DATA"
+        - "INCLUDE_PUBLIC_DATA"
+      groupBy:
+        pattern: "^[0-9a-zA-Z_.]{1,}$"
+        type: "string"
+        description: "分组属性名称"
+      funcs:
+        type: "array"
+        description: "指定简单函数信息"
+        extensions:
+          x-constraint:
+            arrayLength: "数组长度小于等于1000"
+        items:
+          $ref: "#/definitions/FuncInfo"
+    required: null
+  Classfiy_part_newSaveAsDTO:
+    type: "object"
+    properties:
+      id:
+        type: "string"
+        description: "ID"
+      modifier:
+        type: "string"
+        description: "修改人"
+      lastUpdateTime:
+        type: "string"
+        description: "最后修改时间"
+        format: "date-time"
+      creator:
+        type: "string"
+        description: "创建者"
+      createTime:
+        type: "string"
+        description: "创建时间"
+        format: "date-time"
+      rdmExtensionType:
+        type: "string"
+        description: "扩展类型"
+        extensions:
+          x-constraint:
+            textLength: "文本长度小于等于255"
+      tenant:
+        $ref: "#/definitions/ObjectReferenceParamDTO"
+      sourceEntityNumber:
+        type: "string"
+        description: "源模型编号"
+      sourceInstanceId:
+        type: "string"
+        description: "The Version Id For SaveAs API from Source Entity"
+      needSetNullAttrs:
+        type: "array"
+        description: "支持基本属性、扩展属性、分类属性置空"
+        extensions:
+          x-constraint:
+            arrayLength: "数组长度小于等于1000"
+        items:
+          type: "string"
+      entityToSave:
+        type: "object"
+        description: "The attribute to save"
+      entityToReturn:
+        type: "object"
+        description: "The result to save"
+      fullPath:
+        type: "string"
+        description: "FullPath"
+        extensions:
+          x-constraint:
+            textLength: "文本长度小于等于4001"
+      rootNode:
+        $ref: "#/definitions/ObjectReferenceParamDTO"
+      parentNode:
+        $ref: "#/definitions/ObjectReferenceParamDTO"
+      name:
+        type: "string"
+        extensions:
+          x-constraint:
+            textLength: "文本长度小于等于255"
+      leafFlag:
+        type: "boolean"
+        description: "LeafFlag"
+      rawFullPath:
+        type: "string"
+        description: "RawFullPath"
+        extensions:
+          x-constraint:
+            textLength: "文本长度小于等于4001"
+    required:
+    - "sourceInstanceId"
+  RDMParamVOPersistObjectIdsDTO:
+    type: "object"
+    properties:
+      params:
+        $ref: "#/definitions/PersistObjectIdsDTO"
+      applicationId:
+        type: "string"
+        description: "应用ID"
+    required: null
+  QueryRequestSelectedVo:
+    type: "object"
+    properties:
+      sort:
+        pattern: "ASC|DESC"
+        type: "string"
+        description: "排序方向"
+      orderBy:
+        pattern: "^[0-9a-zA-Z_.]{1,}$"
+        type: "string"
+        description: "排序字段"
+      characterSet:
+        type: "string"
+        description: "sql编码类型"
+        enum:
+        - "SCHINESE_PINYIN_M"
+        - "ARMSCII8"
+        - "ASCII"
+        - "BIG5"
+        - "BINARY"
+        - "CP1250"
+        - "CP1251"
+        - "CP1256"
+        - "CP1257"
+        - "CP850"
+        - "CP852"
+        - "CP866"
+        - "CP932"
+        - "DEC8"
+        - "EUCJPMS"
+        - "EUCKR"
+        - "GB18030"
+        - "GB2312"
+        - "GBK"
+        - "GEOSTD8"
+        - "GREEK"
+        - "HEBREW"
+        - "HP8"
+        - "KEYBCS2"
+        - "KOI8R"
+        - "KOI8U"
+        - "LATIN1"
+        - "LATIN2"
+        - "LATIN5"
+        - "LATIN7"
+        - "MACCE"
+        - "MACROMAN"
+        - "SJIS"
+        - "SWE7"
+        - "TIS620"
+        - "UCS2"
+        - "UJIS"
+        - "UTF16"
+        - "UTF16LE"
+        - "UTF32"
+        - "UTF8"
+        - "UTF8MB4"
+        - "EUC_CN"
+        - "EUC_JP"
+        - "EUC_JIS_2004"
+        - "EUC_KR"
+        - "EUC_TW"
+        - "ISO_8859_5"
+        - "ISO_8859_6"
+        - "ISO_8859_7"
+        - "ISO_8859_8"
+        - "JOHAB"
+        - "LATIN3"
+        - "LATIN4"
+        - "LATIN6"
+        - "LATIN8"
+        - "LATIN9"
+        - "LATIN10"
+        - "MULE_INTERNAL"
+        - "SHIFT_JIS_2004"
+        - "SQL_ASCII"
+        - "UHC"
+        - "WIN866"
+        - "WIN874"
+        - "WIN1250"
+        - "WIN1251"
+        - "WIN1252"
+        - "WIN1253"
+        - "WIN1254"
+        - "WIN1255"
+        - "WIN1256"
+        - "WIN1257"
+        - "WIN1258"
+        - "SCHINESE_STROKE_M"
+        - "SCHINESE_RADICAL_M"
+        - "THAI_CI_AS"
+      orderByTableAlias:
+        type: "string"
+        description: "排序字段的表别名"
+      conditions:
+        type: "array"
+        description: "查询条件"
+        extensions:
+          x-constraint:
+            arrayLength: "数组长度小于等于1000"
+        items:
+          $ref: "#/definitions/QueryCondition"
+      filter:
+        $ref: "#/definitions/QueryCondition"
+      decrypt:
+        type: "boolean"
+        description: "是否加密"
+      sorts:
+        type: "array"
+        description: "排序"
+        extensions:
+          x-constraint:
+            arrayLength: "数组长度小于等于1000"
+        items:
+          $ref: "#/definitions/SortInfo"
+      isNeedTotal:
+        type: "boolean"
+        description: "用于控制是否需要查询总记录数。若为“true”则基于全表扫描数据汇总结果，对性能影响较大，建议为\"false\"。"
+      isPresentAll:
+        type: "boolean"
+        description: "是否需要展示所有参考对象信息"
+      needPresentDetail:
+        type: "array"
+        description: "需要展示详细信息的参考对象"
+        extensions:
+          x-constraint:
+            arrayLength: "数组长度小于等于1000"
+        items:
+          type: "string"
+      entityType:
+        type: "string"
+        description: "实体类型"
+      publicData:
+        type: "string"
+        description: "多租查询参数"
+        enum:
+        - "ONLY_NEED_PUBLIC_DATA"
+        - "EXCLUDE_PUBLIC_DATA"
+        - "INCLUDE_PUBLIC_DATA"
+      selectedField:
+        type: "array"
+        description: "指定需返回的属性"
+        extensions:
+          x-constraint:
+            arrayLength: "数组长度小于等于1000"
+        items:
+          $ref: "#/definitions/SelectedField"
+      isTransformResBody:
+        type: "boolean"
+        description: "是否需要格式化分类属性，与isDistinct参数互斥"
+    required:
+    - "selectedField"
+  PersistObjectIdDTO:
+    type: "object"
+    properties:
+      id:
+        type: "string"
+        description: "ID"
+    required:
+    - "id"
+  RDMParamVOPersistObjectIdModifierDTO:
+    type: "object"
+    properties:
+      params:
+        $ref: "#/definitions/PersistObjectIdModifierDTO"
+      applicationId:
+        type: "string"
+        description: "应用ID"
+    required: null
+  RDMParamVOListClassfiy_part_newCreateDTO:
+    type: "object"
+    properties:
+      params:
+        type: "array"
+        extensions:
+          x-constraint:
+            arrayLength: "数组长度小于等于1000"
+        items:
+          $ref: "#/definitions/Classfiy_part_newCreateDTO"
+      applicationId:
+        type: "string"
+        description: "应用ID"
+    required: null
+  PersistObjectIdsDTO:
+    type: "object"
+    properties:
+      ids:
+        type: "array"
+        description: "ID列表"
+        extensions:
+          x-constraint:
+            arrayLength: "数组长度小于等于1000"
+        items:
+          type: "string"
+    required:
+    - "ids"
+  Classfiy_part_newSaveAllDTO:
+    type: "object"
+    properties:
+      id:
+        type: "string"
+        description: "ID"
+      creator:
+        type: "string"
+        description: "Creator"
+      createTime:
+        type: "string"
+        description: "CreateTime"
+        format: "date-time"
+      modifier:
+        type: "string"
+        description: "Creator"
+      lastUpdateTime:
+        type: "string"
+        description: "LastUpdateTime"
+        format: "date-time"
+      needSetNullAttrs:
+        type: "array"
+        description: "支持基本属性、扩展属性、分类属性置空"
+        extensions:
+          x-constraint:
+            arrayLength: "数组长度小于等于1000"
+        items:
+          type: "string"
+      rdmExtensionType:
+        type: "string"
+        description: "Extension Type"
+        extensions:
+          x-constraint:
+            textLength: "文本长度小于等于255"
+      tenant:
+        $ref: "#/definitions/ObjectReferenceParamDTO"
+      parentNode:
+        $ref: "#/definitions/ObjectReferenceParamDTO"
+      name:
+        type: "string"
+        extensions:
+          x-constraint:
+            textLength: "文本长度小于等于255"
+    required: null
+  QueryCondition:
+    type: "object"
+    properties:
+      joinTableAlias:
+        type: "string"
+        description: "关联查询时被关联表的别名"
+      conditionName:
+        pattern: "^[0-9a-zA-Z_.]{1,}$"
+        type: "string"
+        description: "条件名-实体对象属性名"
+        extensions:
+          x-constraint:
+            conditionName: "条件名称若需要根据扩展模型上的扩展属性进行查询，则入参中必须指定扩展模型的rdmExtensionType值\
+              ，否则无法进行联表查询导致数据异常"
+      operator:
+        pattern: "=|like|in|<|>|>=|<=|<>|isnull|notnull|customLike|startWith|endWith|not\
+          \ in"
+        type: "string"
+        description: "操作符（=，like,customLike(支持输入*或%的模糊查询),in,not in,<,>,>=,<=,<>,startWith,endWith,isnull,notnull,customLike,contains）"
+      conditionValue:
+        type: "string"
+        description: "查询条件值(已过时)"
+      conditionValues:
+        type: "array"
+        description: "查询条件值，当operator为in或者属性约束为多值且operator为equal的情况是多值，其他情况都是单值"
+        extensions:
+          x-constraint:
+            arrayLength: "数组长度小于等于1000"
+        items:
+          type: "string"
+      ignoreStr:
+        type: "boolean"
+        description: "是否忽略大小写，默认为否"
+      joiner:
+        pattern: "and|or"
+        type: "string"
+        description: "连接符，只能为 or 、 and"
+      conditions:
+        type: "array"
+        description: "查询条件列表。"
+        extensions:
+          x-constraint:
+            arrayLength: "数组长度小于等于1000"
+        items:
+          type: "object"
+          properties:
+            joinTableAlias:
+              type: "string"
+              description: "关联查询时被关联表的别名"
+            conditionName:
+              pattern: "^[0-9a-zA-Z_.]{1,}$"
+              type: "string"
+              description: "条件名-实体对象属性名"
+              extensions:
+                x-constraint:
+                  conditionName: "条件名称若需要根据扩展模型上的扩展属性进行查询，则入参中必须指定扩展模型的rdmExtensionType值\
+                    ，否则无法进行联表查询导致数据异常"
+            operator:
+              pattern: "=|like|in|<|>|>=|<=|<>|isnull|notnull|customLike|startWith|endWith|not\
+                \ in"
+              type: "string"
+              description: "操作符（=，like,customLike(支持输入*或%的模糊查询),in,not in,<,>,>=,<=,<>,startWith,endWith,isnull,notnull,customLike,contains）"
+            conditionValue:
+              type: "string"
+              description: "查询条件值(已过时)"
+            conditionValues:
+              type: "array"
+              description: "查询条件值，当operator为in或者属性约束为多值且operator为equal的情况是多值，其他情况都\
+                是单值"
+              extensions:
+                x-constraint:
+                  arrayLength: "数组长度小于等于1000"
+              items:
+                type: "string"
+            ignoreStr:
+              type: "boolean"
+              description: "是否忽略大小写，默认为否"
+            joiner:
+              pattern: "and|or"
+              type: "string"
+              description: "连接符，只能为 or 、 and"
+            conditions:
+              type: "array"
+              description: "查询条件列表。"
+              extensions:
+                x-constraint:
+                  arrayLength: "数组长度小于等于1000"
+              items:
+                type: "object"
+            preCondition:
+              $ref: "#/definitions/QueryCondition"
+      preCondition:
+        $ref: "#/definitions/QueryCondition"
+    required: null
+  RDMParamVOPersistObjectIdsModifierDTO:
+    type: "object"
+    properties:
+      params:
+        $ref: "#/definitions/PersistObjectIdsModifierDTO"
+      applicationId:
+        type: "string"
+        description: "应用ID"
+    required: null
+  QueryRequestCountVo:
+    type: "object"
+    properties:
+      sort:
+        pattern: "ASC|DESC"
+        type: "string"
+        description: "排序方向"
+      orderBy:
+        pattern: "^[0-9a-zA-Z_.]{1,}$"
+        type: "string"
+        description: "排序字段"
+      characterSet:
+        type: "string"
+        description: "sql编码类型"
+        enum:
+        - "SCHINESE_PINYIN_M"
+        - "ARMSCII8"
+        - "ASCII"
+        - "BIG5"
+        - "BINARY"
+        - "CP1250"
+        - "CP1251"
+        - "CP1256"
+        - "CP1257"
+        - "CP850"
+        - "CP852"
+        - "CP866"
+        - "CP932"
+        - "DEC8"
+        - "EUCJPMS"
+        - "EUCKR"
+        - "GB18030"
+        - "GB2312"
+        - "GBK"
+        - "GEOSTD8"
+        - "GREEK"
+        - "HEBREW"
+        - "HP8"
+        - "KEYBCS2"
+        - "KOI8R"
+        - "KOI8U"
+        - "LATIN1"
+        - "LATIN2"
+        - "LATIN5"
+        - "LATIN7"
+        - "MACCE"
+        - "MACROMAN"
+        - "SJIS"
+        - "SWE7"
+        - "TIS620"
+        - "UCS2"
+        - "UJIS"
+        - "UTF16"
+        - "UTF16LE"
+        - "UTF32"
+        - "UTF8"
+        - "UTF8MB4"
+        - "EUC_CN"
+        - "EUC_JP"
+        - "EUC_JIS_2004"
+        - "EUC_KR"
+        - "EUC_TW"
+        - "ISO_8859_5"
+        - "ISO_8859_6"
+        - "ISO_8859_7"
+        - "ISO_8859_8"
+        - "JOHAB"
+        - "LATIN3"
+        - "LATIN4"
+        - "LATIN6"
+        - "LATIN8"
+        - "LATIN9"
+        - "LATIN10"
+        - "MULE_INTERNAL"
+        - "SHIFT_JIS_2004"
+        - "SQL_ASCII"
+        - "UHC"
+        - "WIN866"
+        - "WIN874"
+        - "WIN1250"
+        - "WIN1251"
+        - "WIN1252"
+        - "WIN1253"
+        - "WIN1254"
+        - "WIN1255"
+        - "WIN1256"
+        - "WIN1257"
+        - "WIN1258"
+        - "SCHINESE_STROKE_M"
+        - "SCHINESE_RADICAL_M"
+        - "THAI_CI_AS"
+      orderByTableAlias:
+        type: "string"
+        description: "排序字段的表别名"
+      conditions:
+        type: "array"
+        description: "查询条件"
+        extensions:
+          x-constraint:
+            arrayLength: "数组长度小于等于1000"
+        items:
+          $ref: "#/definitions/QueryCondition"
+      filter:
+        $ref: "#/definitions/QueryCondition"
+      decrypt:
+        type: "boolean"
+        description: "是否加密"
+      sorts:
+        type: "array"
+        description: "排序"
+        extensions:
+          x-constraint:
+            arrayLength: "数组长度小于等于1000"
+        items:
+          $ref: "#/definitions/SortInfo"
+      isNeedTotal:
+        type: "boolean"
+        description: "用于控制是否需要查询总记录数。若为“true”则基于全表扫描数据汇总结果，对性能影响较大，建议为\"false\"。"
+      isPresentAll:
+        type: "boolean"
+        description: "是否需要展示所有参考对象信息"
+      needPresentDetail:
+        type: "array"
+        description: "需要展示详细信息的参考对象"
+        extensions:
+          x-constraint:
+            arrayLength: "数组长度小于等于1000"
+        items:
+          type: "string"
+      entityType:
+        type: "string"
+        description: "实体类型"
+      publicData:
+        type: "string"
+        description: "多租查询参数"
+        enum:
+        - "ONLY_NEED_PUBLIC_DATA"
+        - "EXCLUDE_PUBLIC_DATA"
+        - "INCLUDE_PUBLIC_DATA"
+      maxCount:
+        type: "integer"
+        description: "指定数量上限，如果超过统计总数超过上限则返回上限；"
+        format: "int32"
+    required: null
+  RDMParamVOQueryRequestCountVo:
+    type: "object"
+    properties:
+      params:
+        $ref: "#/definitions/QueryRequestCountVo"
+      applicationId:
+        type: "string"
+        description: "应用ID"
+    required: null
+  FuncInfo:
+    type: "object"
+    properties:
+      func:
+        type: "string"
+        description: "指定简单函数名称"
+      funcBy:
+        pattern: "^[0-9a-zA-Z_.]{1,}$"
+        type: "string"
+        description: "指定简单函数以哪个属性为维度操作"
+    required: null
+  UpdateByConditionVoClassfiy_part_newUpdateDTO:
+    type: "object"
+    properties:
+      condition:
+        $ref: "#/definitions/QueryRequestVo"
+      updateDTO:
+        $ref: "#/definitions/Classfiy_part_newUpdateDTO"
+    required: null
+  RDMParamVOClassfiy_part_newCreateDTO:
+    type: "object"
+    properties:
+      params:
+        $ref: "#/definitions/Classfiy_part_newCreateDTO"
+      applicationId:
+        type: "string"
+        description: "应用ID"
+    required: null
+  PersistObjectIdsModifierDTO:
+    type: "object"
+    properties:
+      ids:
+        type: "array"
+        description: "ID列表"
+        extensions:
+          x-constraint:
+            arrayLength: "数组长度小于等于1000"
+        items:
+          type: "string"
+      modifier:
+        type: "string"
+        description: "处理人"
+    required:
+    - "ids"
+  Classfiy_part_newUpdateDTO:
+    type: "object"
+    properties:
+      id:
+        type: "string"
+        description: "ID"
+      creator:
+        type: "string"
+        description: "创建人，格式为“工号+姓名”。例如：00000+张三"
+      createTime:
+        type: "string"
+        description: "创建时间"
+        format: "date-time"
+      modifier:
+        type: "string"
+        description: "修改人，格式为“工号+姓名”。例如：00000+张三"
+      lastUpdateTime:
+        type: "string"
+        description: "最后更新时间"
+        format: "date-time"
+      needSetNullAttrs:
+        type: "array"
+        description: "支持基本属性、扩展属性、分类属性置空"
+        extensions:
+          x-constraint:
+            arrayLength: "数组长度小于等于1000"
+        items:
+          type: "string"
+      rdmExtensionType:
+        type: "string"
+        description: "扩展类型"
+        extensions:
+          x-constraint:
+            textLength: "文本长度小于等于255"
+      name:
+        type: "string"
+        extensions:
+          x-constraint:
+            textLength: "文本长度小于等于255"
+      parentNode:
+        $ref: "#/definitions/ObjectReferenceParamDTO"
+    required: null
+  RDMParamVOListClassfiy_part_newSaveDTO:
+    type: "object"
+    properties:
+      params:
+        type: "array"
+        extensions:
+          x-constraint:
+            arrayLength: "数组长度小于等于1000"
+        items:
+          $ref: "#/definitions/Classfiy_part_newSaveDTO"
+      applicationId:
+        type: "string"
+        description: "应用ID"
+    required: null
+  RDMParamVOQueryParentDTO:
+    type: "object"
+    properties:
+      params:
+        $ref: "#/definitions/QueryParentDTO"
+      applicationId:
+        type: "string"
+        description: "应用ID"
+    required: null
+  TenantViewDTO:
+    type: "object"
+    properties:
+      id:
+        type: "string"
+        description: "ID"
+      creator:
+        type: "string"
+        description: "创建人，格式为“工号+姓名”。例如：00000+张三。"
+      modifier:
+        type: "string"
+        description: "修改人，格式为“工号+姓名”。例如：00000+张三。"
+      createTime:
+        type: "string"
+        description: "创建时间"
+        format: "date-time"
+      lastUpdateTime:
+        type: "string"
+        description: "最新更新时间"
+        format: "date-time"
+      rdmVersion:
+        type: "integer"
+        description: "系统版本，用于存储MONGO"
+        format: "int32"
+      rdmDeleteFlag:
+        type: "integer"
+        description: "是否删除标识"
+        format: "int32"
+      rdmExtensionType:
+        type: "string"
+        description: "扩展类型"
+      tenant:
+        type: "object"
+        description: "租户"
+      className:
+        type: "string"
+        description: "类名"
+      name:
+        type: "string"
+        description: "名称"
+      description:
+        type: "string"
+        description: "描述"
+      kiaguid:
+        type: "string"
+        description: "KIA密级"
+      securityLevel:
+        type: "string"
+        description: "安全密级"
+      nameEn:
+        title: "TenantViewDTO"
+        type: "string"
+        description: "English name"
+      code:
+        type: "string"
+        description: "租户编码"
+      disableFlag:
+        type: "boolean"
+        description: "失效标识"
+        example: false
+      dataSource:
+        type: "string"
+        description: "租户使用的数据源名称"
+        example: "DefaultDataSource"
+    required:
+    - "code"
+    - "dataSource"
+  TenantQueryViewDTO:
+    type: "object"
+    properties:
+      id:
+        type: "string"
+        description: "ID"
+      creator:
+        type: "string"
+        description: "创建人，格式为“工号+姓名”。例如：00000+张三。"
+      createTime:
+        type: "string"
+        description: "创建时间"
+        format: "date-time"
+      modifier:
+        type: "string"
+        description: "修改人，格式为“工号+姓名”。例如：00000+张三。"
+      lastUpdateTime:
+        type: "string"
+        description: "最后修改时间"
+        format: "date-time"
+      rdmExtensionType:
+        type: "string"
+        description: "扩展类型"
+      tenant:
+        type: "object"
+        description: "租户"
+      className:
+        type: "string"
+        description: "类名称"
+      name:
+        type: "string"
+        description: "名称"
+      description:
+        type: "string"
+        description: "描述"
+      code:
+        type: "string"
+        description: "租户编码"
+      disableFlag:
+        type: "boolean"
+        description: "失效标识"
+        example: false
+      dataSource:
+        type: "string"
+        description: "租户使用的数据源名称"
+        example: "DefaultDataSource"
+    required:
+    - "code"
+    - "dataSource"
+  PersistObjectIdModifierDTO:
+    type: "object"
+    properties:
+      id:
+        type: "string"
+        description: "ID"
+      modifier:
+        type: "string"
+        description: "处理人"
+    required:
+    - "id"
+  Classfiy_part_newListViewDTO:
+    type: "object"
+    properties:
+      id:
+        type: "string"
+        description: "ID"
+      creator:
+        type: "string"
+        description: "创建人，格式为“工号+姓名”。例如：00000+张三"
+      createTime:
+        type: "string"
+        description: "创建时间"
+        format: "date-time"
+      modifier:
+        type: "string"
+        description: "修改人，格式为“工号+姓名”。例如：00000+张三"
+      lastUpdateTime:
+        type: "string"
+        description: "最后修改时间"
+        format: "date-time"
+      rdmVersion:
+        type: "integer"
+        description: "系统版本，用于存储MONGO"
+        format: "int32"
+      rdmExtensionType:
+        type: "string"
+        description: "扩展类型"
+      rdmDeleteFlag:
+        type: "integer"
+        description: "删除标志"
+        format: "int32"
+      tenant:
+        $ref: "#/definitions/ObjectReferenceViewDTO"
+      className:
+        type: "string"
+        description: "类名称"
+      name:
+        type: "string"
+      parentNode:
+        $ref: "#/definitions/ObjectReferenceViewDTO"
+      fullPath:
+        type: "string"
+        description: "FullPath"
+      rawFullPath:
+        type: "string"
+        description: "RawFullPath"
+      leafFlag:
+        type: "boolean"
+        description: "LeafFlag"
+      rootNode:
+        $ref: "#/definitions/ObjectReferenceViewDTO"
+    required: null
+  RDMParamVOUpdateByConditionVoClassfiy_part_newUpdateDTO:
+    type: "object"
+    properties:
+      params:
+        $ref: "#/definitions/UpdateByConditionVoClassfiy_part_newUpdateDTO"
+      applicationId:
+        type: "string"
+        description: "应用ID"
+    required: null
+  DeleteByConditionVo:
+    type: "object"
+    properties:
+      condition:
+        $ref: "#/definitions/QueryRequestVo"
+      modifier:
+        type: "string"
+        description: "处理人"
+    required:
+    - "condition"
+  RDMParamVODeleteByConditionVo:
+    type: "object"
+    properties:
+      params:
+        $ref: "#/definitions/DeleteByConditionVo"
+      applicationId:
+        type: "string"
+        description: "应用ID"
+    required: null
+  Classfiy_part_newViewDTO:
+    type: "object"
+    properties:
+      id:
+        type: "string"
+        description: "ID"
+      creator:
+        type: "string"
+        description: "创建人，格式为“工号+姓名”。例如：00000+张三。"
+      modifier:
+        type: "string"
+        description: "修改人，格式为“工号+姓名”。例如：00000+张三。"
+      createTime:
+        type: "string"
+        description: "创建时间"
+        format: "date-time"
+      lastUpdateTime:
+        type: "string"
+        description: "最新更新时间"
+        format: "date-time"
+      rdmVersion:
+        type: "integer"
+        description: "系统版本，用于存储MONGO"
+        format: "int32"
+      rdmDeleteFlag:
+        type: "integer"
+        description: "是否删除标识"
+        format: "int32"
+      rdmExtensionType:
+        type: "string"
+        description: "扩展类型"
+      tenant:
+        $ref: "#/definitions/TenantViewDTO"
+      className:
+        type: "string"
+        description: "类名"
+      fullPath:
+        type: "string"
+        description: "FullPath"
+      rawFullPath:
+        type: "string"
+        description: "RawFullPath"
+      parentNode:
+        $ref: "#/definitions/ObjectReferenceViewDTO"
+      name:
+        type: "string"
+      leafFlag:
+        type: "boolean"
+        description: "LeafFlag"
+      rootNode:
+        $ref: "#/definitions/ObjectReferenceViewDTO"
+    required: null
+  RDMParamVOQueryRequestSelectedVo:
+    type: "object"
+    properties:
+      params:
+        $ref: "#/definitions/QueryRequestSelectedVo"
+      applicationId:
+        type: "string"
+        description: "应用ID"
+    required: null
+  ObjectReference:
+    type: "object"
+    properties:
+      id:
+        type: "string"
+        description: "ID"
+      clazz:
+        type: "string"
+        description: "全类名"
+    required: null
+  RDMParamVOPersistObjectIdsDecryptDTO:
+    type: "object"
+    properties:
+      params:
+        $ref: "#/definitions/PersistObjectIdsDecryptDTO"
+      applicationId:
+        type: "string"
+        description: "应用ID"
+    required: null
+  PersistObjectIdDecryptDTO:
+    type: "object"
+    properties:
+      id:
+        type: "string"
+        description: "ID"
+      decrypt:
+        type: "boolean"
+        description: "加密"
+    required:
+    - "id"
+  BatchOperateChildDTO:
+    type: "object"
+    properties:
+      parentId:
+        type: "string"
+        description: "父ID"
+      childList:
+        type: "array"
+        description: "子集ID"
+        extensions:
+          x-constraint:
+            arrayLength: "数组长度小于等于1000"
+        items:
+          type: "string"
+    required:
+    - "childList"
+    - "parentId"
+  QueryRequestVo:
+    type: "object"
+    properties:
+      sort:
+        pattern: "ASC|DESC"
+        type: "string"
+        description: "排序方向"
+      orderBy:
+        pattern: "^[0-9a-zA-Z_.]{1,}$"
+        type: "string"
+        description: "排序字段"
+      characterSet:
+        type: "string"
+        description: "sql编码类型"
+        enum:
+        - "SCHINESE_PINYIN_M"
+        - "ARMSCII8"
+        - "ASCII"
+        - "BIG5"
+        - "BINARY"
+        - "CP1250"
+        - "CP1251"
+        - "CP1256"
+        - "CP1257"
+        - "CP850"
+        - "CP852"
+        - "CP866"
+        - "CP932"
+        - "DEC8"
+        - "EUCJPMS"
+        - "EUCKR"
+        - "GB18030"
+        - "GB2312"
+        - "GBK"
+        - "GEOSTD8"
+        - "GREEK"
+        - "HEBREW"
+        - "HP8"
+        - "KEYBCS2"
+        - "KOI8R"
+        - "KOI8U"
+        - "LATIN1"
+        - "LATIN2"
+        - "LATIN5"
+        - "LATIN7"
+        - "MACCE"
+        - "MACROMAN"
+        - "SJIS"
+        - "SWE7"
+        - "TIS620"
+        - "UCS2"
+        - "UJIS"
+        - "UTF16"
+        - "UTF16LE"
+        - "UTF32"
+        - "UTF8"
+        - "UTF8MB4"
+        - "EUC_CN"
+        - "EUC_JP"
+        - "EUC_JIS_2004"
+        - "EUC_KR"
+        - "EUC_TW"
+        - "ISO_8859_5"
+        - "ISO_8859_6"
+        - "ISO_8859_7"
+        - "ISO_8859_8"
+        - "JOHAB"
+        - "LATIN3"
+        - "LATIN4"
+        - "LATIN6"
+        - "LATIN8"
+        - "LATIN9"
+        - "LATIN10"
+        - "MULE_INTERNAL"
+        - "SHIFT_JIS_2004"
+        - "SQL_ASCII"
+        - "UHC"
+        - "WIN866"
+        - "WIN874"
+        - "WIN1250"
+        - "WIN1251"
+        - "WIN1252"
+        - "WIN1253"
+        - "WIN1254"
+        - "WIN1255"
+        - "WIN1256"
+        - "WIN1257"
+        - "WIN1258"
+        - "SCHINESE_STROKE_M"
+        - "SCHINESE_RADICAL_M"
+        - "THAI_CI_AS"
+      orderByTableAlias:
+        type: "string"
+        description: "排序字段的表别名"
+      conditions:
+        type: "array"
+        description: "查询条件"
+        extensions:
+          x-constraint:
+            arrayLength: "数组长度小于等于1000"
+        items:
+          $ref: "#/definitions/QueryCondition"
+      filter:
+        $ref: "#/definitions/QueryCondition"
+      decrypt:
+        type: "boolean"
+        description: "是否加密"
+      sorts:
+        type: "array"
+        description: "排序"
+        extensions:
+          x-constraint:
+            arrayLength: "数组长度小于等于1000"
+        items:
+          $ref: "#/definitions/SortInfo"
+      isNeedTotal:
+        type: "boolean"
+        description: "用于控制是否需要查询总记录数。若为“true”则基于全表扫描数据汇总结果，对性能影响较大，建议为\"false\"。"
+      isPresentAll:
+        type: "boolean"
+        description: "是否需要展示所有参考对象信息"
+      needPresentDetail:
+        type: "array"
+        description: "需要展示详细信息的参考对象"
+        extensions:
+          x-constraint:
+            arrayLength: "数组长度小于等于1000"
+        items:
+          type: "string"
+      entityType:
+        type: "string"
+        description: "实体类型"
+      publicData:
+        type: "string"
+        description: "多租查询参数"
+        enum:
+        - "ONLY_NEED_PUBLIC_DATA"
+        - "EXCLUDE_PUBLIC_DATA"
+        - "INCLUDE_PUBLIC_DATA"
+    required: null
+  PersistObjectIdsDecryptDTO:
+    type: "object"
+    properties:
+      ids:
+        type: "array"
+        description: "ID列表"
+        extensions:
+          x-constraint:
+            arrayLength: "数组长度小于等于1000"
+        items:
+          type: "string"
+      decrypt:
+        type: "boolean"
+        description: "是否加密，缺省值：false"
+    required:
+    - "ids"
+  Classfiy_part_newCreateDTO:
+    type: "object"
+    properties:
+      id:
+        type: "string"
+        description: "ID"
+      modifier:
+        type: "string"
+        description: "修改人"
+      lastUpdateTime:
+        type: "string"
+        description: "最后修改时间"
+        format: "date-time"
+      creator:
+        type: "string"
+        description: "创建者"
+      createTime:
+        type: "string"
+        description: "创建时间"
+        format: "date-time"
+      rdmExtensionType:
+        type: "string"
+        description: "扩展类型"
+        extensions:
+          x-constraint:
+            textLength: "文本长度小于等于255"
+      tenant:
+        $ref: "#/definitions/ObjectReferenceParamDTO"
+      parentNode:
+        $ref: "#/definitions/ObjectReferenceParamDTO"
+      name:
+        type: "string"
+        extensions:
+          x-constraint:
+            textLength: "文本长度小于等于255"
+    required: null
+  ObjectReferenceViewDTO:
+    type: "object"
+    properties:
+      id:
+        type: "string"
+        description: "ID"
+      clazz:
+        type: "string"
+        description: "类名称"
+      className:
+        type: "string"
+        description: "实体类名"
+    required:
+    - "id"
+  RDMParamVOQueryChildListDTO:
+    type: "object"
+    properties:
+      params:
+        $ref: "#/definitions/QueryChildListDTO"
+      applicationId:
+        type: "string"
+        description: "应用ID"
+    required: null
+  RDMParamVOPersistObjectIdDecryptDTO:
+    type: "object"
+    properties:
+      params:
+        $ref: "#/definitions/PersistObjectIdDecryptDTO"
+      applicationId:
+        type: "string"
+        description: "应用ID"
+    required: null
+  SortInfo:
+    type: "object"
+    properties:
+      sort:
+        pattern: "ASC|DESC"
+        type: "string"
+        description: "排序方式（asc/desc）"
+      characterSet:
+        type: "string"
+        description: "sql编码类型"
+        enum:
+        - "SCHINESE_PINYIN_M"
+        - "ARMSCII8"
+        - "ASCII"
+        - "BIG5"
+        - "BINARY"
+        - "CP1250"
+        - "CP1251"
+        - "CP1256"
+        - "CP1257"
+        - "CP850"
+        - "CP852"
+        - "CP866"
+        - "CP932"
+        - "DEC8"
+        - "EUCJPMS"
+        - "EUCKR"
+        - "GB18030"
+        - "GB2312"
+        - "GBK"
+        - "GEOSTD8"
+        - "GREEK"
+        - "HEBREW"
+        - "HP8"
+        - "KEYBCS2"
+        - "KOI8R"
+        - "KOI8U"
+        - "LATIN1"
+        - "LATIN2"
+        - "LATIN5"
+        - "LATIN7"
+        - "MACCE"
+        - "MACROMAN"
+        - "SJIS"
+        - "SWE7"
+        - "TIS620"
+        - "UCS2"
+        - "UJIS"
+        - "UTF16"
+        - "UTF16LE"
+        - "UTF32"
+        - "UTF8"
+        - "UTF8MB4"
+        - "EUC_CN"
+        - "EUC_JP"
+        - "EUC_JIS_2004"
+        - "EUC_KR"
+        - "EUC_TW"
+        - "ISO_8859_5"
+        - "ISO_8859_6"
+        - "ISO_8859_7"
+        - "ISO_8859_8"
+        - "JOHAB"
+        - "LATIN3"
+        - "LATIN4"
+        - "LATIN6"
+        - "LATIN8"
+        - "LATIN9"
+        - "LATIN10"
+        - "MULE_INTERNAL"
+        - "SHIFT_JIS_2004"
+        - "SQL_ASCII"
+        - "UHC"
+        - "WIN866"
+        - "WIN874"
+        - "WIN1250"
+        - "WIN1251"
+        - "WIN1252"
+        - "WIN1253"
+        - "WIN1254"
+        - "WIN1255"
+        - "WIN1256"
+        - "WIN1257"
+        - "WIN1258"
+        - "SCHINESE_STROKE_M"
+        - "SCHINESE_RADICAL_M"
+        - "THAI_CI_AS"
+      orderBy:
+        pattern: "^[0-9a-zA-Z_.]{1,}$"
+        type: "string"
+        description: "排序字段"
+      sortInfoOrderBy:
+        type: "string"
+        description: "排序信息字段。"
+      sortInfo:
+        type: "string"
+        description: "排序信息。"
+    required: null
+  RDMParamVOClassfiy_part_newUpdateDTO:
+    type: "object"
+    properties:
+      params:
+        $ref: "#/definitions/Classfiy_part_newUpdateDTO"
+      applicationId:
+        type: "string"
+        description: "应用ID"
+    required: null
+  Classfiy_part_newQueryViewDTO:
+    type: "object"
+    properties:
+      id:
+        type: "string"
+        description: "ID"
+      creator:
+        type: "string"
+        description: "创建人，格式为“工号+姓名”。例如：00000+张三。"
+      createTime:
+        type: "string"
+        description: "创建时间"
+        format: "date-time"
+      modifier:
+        type: "string"
+        description: "修改人，格式为“工号+姓名”。例如：00000+张三。"
+      lastUpdateTime:
+        type: "string"
+        description: "最后修改时间"
+        format: "date-time"
+      rdmExtensionType:
+        type: "string"
+        description: "扩展类型"
+      tenant:
+        $ref: "#/definitions/TenantQueryViewDTO"
+      className:
+        type: "string"
+        description: "类名称"
+    required: null
+  Classfiy_part_newSaveDTO:
+    type: "object"
+    properties:
+      id:
+        type: "string"
+        description: "ID"
+      creator:
+        type: "string"
+        description: "创建人，格式为“工号+姓名”。例如：00000+张三"
+      createTime:
+        type: "string"
+        description: "创建时间"
+        format: "date-time"
+      modifier:
+        type: "string"
+        description: "修改人，格式为“工号+姓名”。例如：00000+张三"
+      lastUpdateTime:
+        type: "string"
+        description: "最后更新时间"
+        format: "date-time"
+      needSetNullAttrs:
+        type: "array"
+        description: "支持基本属性、扩展属性、分类属性置空"
+        extensions:
+          x-constraint:
+            arrayLength: "数组长度小于等于1000"
+        items:
+          type: "string"
+      rdmExtensionType:
+        type: "string"
+        description: "扩展类型"
+        extensions:
+          x-constraint:
+            textLength: "文本长度小于等于255"
+      tenant:
+        $ref: "#/definitions/ObjectReferenceParamDTO"
+      parentNode:
+        $ref: "#/definitions/ObjectReferenceParamDTO"
+      name:
+        type: "string"
+        extensions:
+          x-constraint:
+            textLength: "文本长度小于等于255"
+    required: null
+  SelectedField:
+    type: "object"
+    properties:
+      name:
+        type: "string"
+        description: "字段名称，如果是子参考对象的属性，则为参考对象.属性名称，例如:master.name; 必填"
+      nameAs:
+        type: "string"
+        description: "字段别名，非必填；如果不填则用name返回"
+    required:
+    - "name"
+  RDMParamVOListClassfiy_part_newSaveAllDTO:
+    type: "object"
+    properties:
+      params:
+        type: "array"
+        extensions:
+          x-constraint:
+            arrayLength: "数组长度小于等于1000"
+        items:
+          $ref: "#/definitions/Classfiy_part_newSaveAllDTO"
+      applicationId:
+        type: "string"
+        description: "应用ID"
+    required: null
+  RDMParamVOBatchOperateChildDTO:
+    type: "object"
+    properties:
+      params:
+        $ref: "#/definitions/BatchOperateChildDTO"
+      applicationId:
+        type: "string"
+        description: "应用ID"
+    required: null
+  QueryChildListDTO:
+    type: "object"
+    properties:
+      parentId:
+        type: "string"
+        description: "父ID"
+    required: null
+  RDMParamVOClassfiy_part_newSaveAsDTO:
+    type: "object"
+    properties:
+      params:
+        $ref: "#/definitions/Classfiy_part_newSaveAsDTO"
+      applicationId:
+        type: "string"
+        description: "应用ID"
+    required: null
+  RDMParamVOQueryRequestVo:
+    type: "object"
+    properties:
+      params:
+        $ref: "#/definitions/QueryRequestVo"
+      applicationId:
+        type: "string"
+        description: "应用ID"
+    required: null
+info:
+  title: "OpenAPI definition"
+  description: null
+  termsOfService: null
+  contact: null
+  license: null
+  version: "v0"
+  extensions: null
+  summary: null

@@ -1,0 +1,1219 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>工业管理 MiniApp</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <!-- ==================== 登录 / 注册 / 找回密码 ==================== -->
+  <div v-if="!isLoggedIn" class="auth-wrapper">
+    <div class="auth-card">
+      <div class="auth-logo">⚙</div>
+      <h2 class="auth-title">工业管理系统</h2>
+
+      <!-- 登录表单 -->
+      <template v-if="authPage === 'login'">
+        <div class="form-group">
+          <label>用户名</label>
+          <input v-model="loginForm.username" placeholder="请输入用户名" @keyup.enter="doLogin" />
+        </div>
+        <div class="form-group">
+          <label>密码</label>
+          <input type="password" v-model="loginForm.password" placeholder="请输入密码" @keyup.enter="doLogin" />
+        </div>
+        <button class="btn btn-primary btn-block" @click="doLogin">登 录</button>
+        <div class="auth-links">
+          <a @click="switchAuthPage('register')">注册账号</a>
+          <a @click="switchAuthPage('forgot')">忘记密码？</a>
+        </div>
+      </template>
+
+      <!-- 注册表单 -->
+      <template v-if="authPage === 'register'">
+        <div class="form-group">
+          <label>用户名 <small>（至少3个字符）</small></label>
+          <input v-model="registerForm.username" placeholder="请输入用户名" />
+        </div>
+        <div class="form-group">
+          <label>密码 <small>（至少6个字符）</small></label>
+          <input type="password" v-model="registerForm.password" placeholder="请输入密码" />
+        </div>
+        <div class="form-group">
+          <label>确认密码</label>
+          <input type="password" v-model="registerForm.confirmPassword" placeholder="请再次输入密码" />
+        </div>
+        <div class="form-group">
+          <label>安全问题 <small>（用于找回密码）</small></label>
+          <input v-model="registerForm.securityQ" placeholder="例如：您的出生城市？" />
+        </div>
+        <div class="form-group">
+          <label>安全问题答案</label>
+          <input v-model="registerForm.securityA" placeholder="请输入答案" />
+        </div>
+        <button class="btn btn-primary btn-block" @click="doRegister">注 册</button>
+        <div class="auth-links">
+          <a @click="switchAuthPage('login')">已有账号？去登录</a>
+        </div>
+      </template>
+
+      <!-- 找回密码表单 -->
+      <template v-if="authPage === 'forgot'">
+        <template v-if="forgotForm.step === 1">
+          <div class="form-group">
+            <label>用户名</label>
+            <input v-model="forgotForm.username" placeholder="请输入您注册的用户名" @keyup.enter="doFindUser" />
+          </div>
+          <button class="btn btn-primary btn-block" @click="doFindUser">下一步</button>
+        </template>
+        <template v-if="forgotForm.step === 2">
+          <div class="form-group">
+            <label>安全问题</label>
+            <div class="security-question">{{ forgotForm.securityQ }}</div>
+          </div>
+          <div class="form-group">
+            <label>您的答案</label>
+            <input v-model="forgotForm.securityA" placeholder="请输入安全问题的答案" />
+          </div>
+          <div class="form-group">
+            <label>新密码 <small>（至少6个字符）</small></label>
+            <input type="password" v-model="forgotForm.newPassword" placeholder="请输入新密码" />
+          </div>
+          <button class="btn btn-primary btn-block" @click="doResetPassword">重置密码</button>
+        </template>
+        <div class="auth-links">
+          <a @click="switchAuthPage('login')">返回登录</a>
+        </div>
+      </template>
+    </div>
+  </div>
+
+  <!-- ==================== 已登录：主应用 ==================== -->
+  <div v-if="isLoggedIn" class="app-container">
+    <!-- ==================== 侧边导航 ==================== -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="logo">⚙</div>
+        <span class="app-title">工业管理系统</span>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="nav-group-title">概览</div>
+        <div class="nav-item" :class="{ active: activeModule === 'dashboard' }" @click="activeModule = 'dashboard'">
+          <span class="nav-icon">📊</span>
+          <span class="nav-text">工作台</span>
+        </div>
+
+        <div class="nav-group-title">生产管理</div>
+        <div class="nav-item" :class="{ active: activeModule === 'equipment' }" @click="activeModule = 'equipment'">
+          <span class="nav-icon">🔧</span>
+          <span class="nav-text">设备管理</span>
+        </div>
+        <div class="nav-item" :class="{ active: activeModule === 'part' }" @click="activeModule = 'part'">
+          <span class="nav-icon">📦</span>
+          <span class="nav-text">物料与BOM</span>
+        </div>
+
+        <div class="nav-group-title">工艺管理</div>
+        <div class="nav-item" :class="{ active: activeModule === 'procedure' }" @click="activeModule = 'procedure'">
+          <span class="nav-icon">⚡</span>
+          <span class="nav-text">工序管理</span>
+        </div>
+        <div class="nav-item" :class="{ active: activeModule === 'plan' }" @click="activeModule = 'plan'">
+          <span class="nav-icon">🛤️</span>
+          <span class="nav-text">工艺路线</span>
+        </div>
+      </nav>
+    </aside>
+
+    <!-- ==================== 主内容区 ==================== -->
+    <div class="main-content">
+      <!-- 顶部栏 -->
+      <header class="header">
+        <div class="header-left">
+          <h2 class="page-title">
+            <template v-if="activeModule === 'dashboard'">工作台</template>
+            <template v-if="activeModule === 'equipment'">设备管理</template>
+            <template v-if="activeModule === 'part'">物料与BOM管理</template>
+            <template v-if="activeModule === 'procedure'">工序管理</template>
+            <template v-if="activeModule === 'plan'">工艺路线管理</template>
+          </h2>
+        </div>
+        <div class="header-right">
+          <span class="user-info">👤 {{ currentUser?.username }}</span>
+          <button class="btn btn-sm btn-outline" @click="doLogout" style="margin-left:12px">退出登录</button>
+        </div>
+      </header>
+
+      <!-- 内容区域 -->
+      <div class="content-area">
+
+        <!-- ==================== 仪表盘 ==================== -->
+        <template v-if="activeModule === 'dashboard'">
+          <div class="dashboard-welcome">
+            <h2>👋 欢迎使用工业管理系统</h2>
+            <p>数字化管理生产设备、物料、工序与工艺路线，提升企业生产效率</p>
+            <div class="quick-actions">
+              <div class="quick-action-item" @click="activeModule = 'equipment'">
+                <div class="qa-icon">🔧</div>
+                <div class="qa-text">设备管理</div>
+              </div>
+              <div class="quick-action-item" @click="activeModule = 'part'">
+                <div class="qa-icon">📦</div>
+                <div class="qa-text">物料管理</div>
+              </div>
+              <div class="quick-action-item" @click="activeModule = 'procedure'">
+                <div class="qa-icon">⚡</div>
+                <div class="qa-text">工序管理</div>
+              </div>
+              <div class="quick-action-item" @click="activeModule = 'plan'">
+                <div class="qa-icon">🛤️</div>
+                <div class="qa-text">工艺路线</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="stats-row">
+            <div class="stat-card">
+              <div class="stat-icon blue">🔧</div>
+              <div class="stat-info">
+                <div class="stat-value">{{ dashStats.eqCount }}</div>
+                <div class="stat-label">设备总数</div>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon green">📦</div>
+              <div class="stat-info">
+                <div class="stat-value">{{ dashStats.partCount }}</div>
+                <div class="stat-label">物料总数</div>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon orange">⚡</div>
+              <div class="stat-info">
+                <div class="stat-value">{{ dashStats.procCount }}</div>
+                <div class="stat-label">工序总数</div>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon purple">🛤️</div>
+              <div class="stat-info">
+                <div class="stat-value">{{ dashStats.planCount }}</div>
+                <div class="stat-label">工艺路线</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 工艺流程预览 -->
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">行星减速器核心零件 — 生产工艺流程</h3>
+            </div>
+            <div class="flow-chart">
+              <div class="flow-step">
+                <div class="flow-step-box">
+                  <div class="step-num">工序1</div>
+                  <div class="step-name">毛坯制造</div>
+                </div>
+              </div>
+              <div class="flow-arrow">→</div>
+              <div class="flow-step">
+                <div class="flow-step-box" style="background: linear-gradient(135deg, #13c2c2, #006d75);">
+                  <div class="step-num">工序2</div>
+                  <div class="step-name">粗加工</div>
+                </div>
+              </div>
+              <div class="flow-arrow">→</div>
+              <div class="flow-step">
+                <div class="flow-step-box" style="background: linear-gradient(135deg, #722ed1, #531dab);">
+                  <div class="step-num">工序3</div>
+                  <div class="step-name">精加工</div>
+                </div>
+              </div>
+              <div class="flow-arrow">→</div>
+              <div class="flow-step">
+                <div class="flow-step-box" style="background: linear-gradient(135deg, #fa8c16, #d46b08);">
+                  <div class="step-num">工序4</div>
+                  <div class="step-name">检测</div>
+                </div>
+              </div>
+              <div class="flow-arrow">→</div>
+              <div class="flow-step">
+                <div class="flow-step-box" style="background: linear-gradient(135deg, #52c41a, #389e0d);">
+                  <div class="step-num">工序5</div>
+                  <div class="step-name">入库</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </template>
+
+        <!-- ==================== 设备管理 ==================== -->
+        <template v-if="activeModule === 'equipment'">
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">设备台账</h3>
+              <div class="card-actions">
+                <button class="btn btn-primary" @click="openEqAdd">＋ 新增设备</button>
+              </div>
+            </div>
+            <div class="search-bar">
+              <div class="search-input">
+                <span class="search-icon">🔍</span>
+                <input v-model="eqSearch" placeholder="搜索设备编码、名称、厂家、位置..." @input="eqCurrentPage = 1">
+              </div>
+              <span style="color: #909399; font-size: 13px;">共 {{ filteredEquipments.length }} 条记录</span>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>设备编码</th>
+                    <th>设备名称</th>
+                    <th>生产厂家</th>
+                    <th>品牌</th>
+                    <th>规格型号</th>
+                    <th>位置</th>
+                    <th>使用年限</th>
+                    <th>操作</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="eq in pagedEquipments" :key="eq.equipmentId">
+                    <td><span class="tag tag-blue">{{ eq.equipmentId }}</span></td>
+                    <td style="font-weight: 500;">{{ eq.equipmentname }}</td>
+                    <td>{{ eq.manufacturer }}</td>
+                    <td>{{ eq.brand }}</td>
+                    <td>{{ eq.spec_model }}</td>
+                    <td>{{ eq.Location }}</td>
+                    <td>{{ eq.servicelife }}年</td>
+                    <td>
+                      <div class="table-actions">
+                        <button class="btn btn-text btn-small" @click="openEqEdit(eq)" title="编辑">✏️ 编辑</button>
+                        <button class="btn btn-text btn-small" style="color: #ff4d4f;" @click="confirmDeleteEq(eq)" title="删除">🗑️ 删除</button>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr v-if="pagedEquipments.length === 0">
+                    <td colspan="8">
+                      <div class="empty-state">
+                        <div class="empty-icon">📋</div>
+                        <div class="empty-text">暂无设备数据</div>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <!-- 分页 -->
+            <div class="pagination" v-if="eqTotalPages > 1">
+              <span class="page-info">第 {{ eqCurrentPage }} / {{ eqTotalPages }} 页</span>
+              <button class="page-btn" :class="{ disabled: eqCurrentPage <= 1 }" @click="eqCurrentPage > 1 && eqCurrentPage--">‹</button>
+              <template v-for="p in eqTotalPages" :key="p">
+                <button class="page-btn" :class="{ active: eqCurrentPage === p }" @click="eqCurrentPage = p">{{ p }}</button>
+              </template>
+              <button class="page-btn" :class="{ disabled: eqCurrentPage >= eqTotalPages }" @click="eqCurrentPage < eqTotalPages && eqCurrentPage++">›</button>
+            </div>
+          </div>
+        </template>
+
+        <!-- 设备编辑弹窗 -->
+        <div class="modal-overlay" v-if="eqModalVisible" @click.self="eqModalVisible = false">
+          <div class="modal modal-lg">
+            <div class="modal-header">
+              <h3 class="modal-title">{{ eqIsEdit ? '编辑设备' : '新增设备' }}</h3>
+              <button class="modal-close" @click="eqModalVisible = false">✕</button>
+            </div>
+            <div class="modal-body">
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">设备名称 <span class="required">*</span></label>
+                  <input class="form-control" v-model="eqForm.equipmentname" placeholder="请输入设备名称">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">生产厂家</label>
+                  <input class="form-control" v-model="eqForm.manufacturer" placeholder="请输入生产厂家">
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">品牌</label>
+                  <input class="form-control" v-model="eqForm.brand" placeholder="请输入品牌">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">规格型号</label>
+                  <input class="form-control" v-model="eqForm.spec_model" placeholder="请输入规格型号">
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">供应商</label>
+                  <input class="form-control" v-model="eqForm.supplier" placeholder="请输入供应商">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">生产日期</label>
+                  <input class="form-control" type="date" v-model="eqForm.production_date">
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">使用年限（年）</label>
+                  <input class="form-control" type="number" v-model.number="eqForm.servicelife" placeholder="请输入使用年限">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">折旧方式</label>
+                  <select class="form-control" v-model="eqForm.depreciationmethod">
+                    <option value="直线法">直线法</option>
+                    <option value="双倍余额递减法">双倍余额递减法</option>
+                    <option value="年数总和法">年数总和法</option>
+                    <option value="工作量法">工作量法</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">位置</label>
+                <input class="form-control" v-model="eqForm.Location" placeholder="请输入设备安装位置">
+              </div>
+              <div class="form-group">
+                <label class="form-label">技术参数</label>
+                <textarea class="form-control" v-model="eqForm.techParams" placeholder="请输入设备技术参数信息"></textarea>
+              </div>
+              <div class="form-group">
+                <label class="form-label">备品备件</label>
+                <textarea class="form-control" v-model="eqForm.spareParts" placeholder="请输入备品备件信息"></textarea>
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button class="btn" @click="eqModalVisible = false">取 消</button>
+              <button class="btn btn-primary" @click="saveEquipment">确 定</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 设备删除确认 -->
+        <div class="modal-overlay" v-if="eqDeleteConfirm" @click.self="eqDeleteConfirm = false">
+          <div class="modal" style="max-width: 420px;">
+            <div class="modal-header">
+              <h3 class="modal-title">确认删除</h3>
+              <button class="modal-close" @click="eqDeleteConfirm = false">✕</button>
+            </div>
+            <div class="modal-body">
+              <div class="confirm-icon">⚠️</div>
+              <div class="confirm-text">
+                确定要删除设备「<strong>{{ eqDeleteTarget?.equipmentname }}</strong>」吗？<br>此操作不可恢复。
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button class="btn" @click="eqDeleteConfirm = false">取 消</button>
+              <button class="btn btn-danger" @click="doDeleteEq">确认删除</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== 物料与BOM管理 ==================== -->
+        <template v-if="activeModule === 'part'">
+          <!-- Tab切换 -->
+          <div class="tabs">
+            <div class="tab-item" :class="{ active: partTab === 'list' }" @click="partTab = 'list'">物料管理</div>
+            <div class="tab-item" :class="{ active: partTab === 'bom' }" @click="partTab = 'bom'">BOM管理</div>
+          </div>
+
+          <!-- 物料列表 -->
+          <template v-if="partTab === 'list'">
+            <div style="display: flex; gap: 16px;">
+              <!-- 分类树区域 -->
+              <div class="card" style="width: 280px; min-width: 280px; padding: 12px; flex-shrink: 0;">
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; padding: 0 8px;">
+                  <h4 style="font-size: 14px; font-weight: 600;">📂 物料分类</h4>
+                  <button class="btn btn-primary btn-small" @click="openCatAdd([])">＋ 新增</button>
+                </div>
+                <div class="category-tree">
+                  <div class="category-item" :class="{ active: selectedCategory === '' }" @click="selectCategory('')">全部物料</div>
+                  <template v-for="cat in categories" :key="cat.id">
+                    <div class="category-item" :class="{ active: selectedCategory === cat.id }" style="display: flex; align-items: center; justify-content: space-between;">
+                      <span @click="selectCategory(cat.id)" style="flex:1; cursor:pointer;">📁 {{ cat.name }}</span>
+                      <span style="display: flex; gap: 2px; flex-shrink: 0;">
+                        <button class="btn btn-text btn-small" style="padding:2px 4px; font-size:11px;" @click.stop="openCatAdd(cat.id, cat.name)" title="添加子分类">＋</button>
+                        <button class="btn btn-text btn-small" style="padding:2px 4px; font-size:11px; color:#ff4d4f;" @click.stop="confirmDeleteCat(cat.id, cat.name)" title="删除">✕</button>
+                      </span>
+                    </div>
+                    <div class="category-children" v-if="cat.children && cat.children.length > 0">
+                      <template v-for="sub in cat.children" :key="sub.id">
+                        <div class="category-item" :class="{ active: selectedCategory === sub.id }" style="display: flex; align-items: center; justify-content: space-between;">
+                          <span @click="selectCategory(sub.id)" style="flex:1; cursor:pointer;">📄 {{ sub.name }}</span>
+                          <span style="display: flex; gap: 2px; flex-shrink: 0;">
+                            <button class="btn btn-text btn-small" style="padding:2px 4px; font-size:11px;" @click.stop="openCatAdd(sub.id, sub.name)" title="添加子分类">＋</button>
+                            <button class="btn btn-text btn-small" style="padding:2px 4px; font-size:11px; color:#ff4d4f;" @click.stop="confirmDeleteCat(sub.id, sub.name)" title="删除">✕</button>
+                          </span>
+                        </div>
+                        <div class="category-children" v-if="sub.children && sub.children.length > 0">
+                          <div class="category-item" v-for="s3 in sub.children" :key="s3.id" :class="{ active: selectedCategory === s3.id }" style="display: flex; align-items: center; justify-content: space-between;">
+                            <span @click="selectCategory(s3.id)" style="flex:1; cursor:pointer;">· {{ s3.name }}</span>
+                            <button class="btn btn-text btn-small" style="padding:2px 4px; font-size:11px; color:#ff4d4f; flex-shrink:0;" @click.stop="confirmDeleteCat(s3.id, s3.name)" title="删除">✕</button>
+                          </div>
+                        </div>
+                      </template>
+                    </div>
+                  </template>
+                </div>
+              </div>
+
+              <!-- 物料表格 -->
+              <div class="card" style="flex: 1; min-width: 0;">
+                <div class="card-header">
+                  <h3 class="card-title">物料列表 <span class="tag tag-blue" v-if="selectedCategory" style="margin-left: 8px;">{{ getCategoryName(selectedCategory) }}</span></h3>
+                  <div class="card-actions">
+                    <button class="btn btn-primary" @click="openPartAdd">＋ 新增物料</button>
+                  </div>
+                </div>
+                <div class="search-bar">
+                  <div class="search-input">
+                    <span class="search-icon">🔍</span>
+                    <input v-model="partSearch" placeholder="搜索物料编号、名称、型号..." @input="partCurrentPage = 1">
+                  </div>
+                  <span style="color: #909399; font-size: 13px;">共 {{ filteredParts.length }} 条记录</span>
+                </div>
+                <div class="table-responsive">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>物料编号</th>
+                        <th>物料名称</th>
+                        <th>规格型号</th>
+                        <th>分类</th>
+                        <th>版本</th>
+                        <th>库存</th>
+                        <th>供应商</th>
+                        <th>操作</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr v-for="p in pagedParts" :key="p.MaterialId">
+                        <td><span class="tag tag-green">{{ p.MaterialId }}</span></td>
+                        <td style="font-weight: 500;">{{ p.MaterialName }}</td>
+                        <td>{{ p.specModel }}</td>
+                        <td><span class="tag tag-purple" v-if="partCategoryMap[String(p.id)]">{{ getCategoryName(partCategoryMap[String(p.id)]) }}</span></td>
+                        <td><span class="version-badge">v{{ p.version }}</span></td>
+                        <td>{{ p.stockQuantity }} {{ p.stockQuantity_unit }}</td>
+                        <td>{{ p.Supplier }}</td>
+                        <td>
+                          <div class="table-actions">
+                            <button class="btn btn-text btn-small" @click="viewBom(p.id)" title="查看BOM">🔗 BOM</button>
+                            <button class="btn btn-text btn-small" @click="openPartEdit(p)" title="编辑">✏️</button>
+                            <button class="btn btn-text btn-small" style="color: #ff4d4f;" @click="confirmDeletePart(p)" title="删除">🗑️</button>
+                          </div>
+                        </td>
+                      </tr>
+                      <tr v-if="pagedParts.length === 0">
+                        <td colspan="8">
+                          <div class="empty-state">
+                            <div class="empty-icon">📦</div>
+                            <div class="empty-text">暂无物料数据</div>
+                          </div>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div class="pagination" v-if="partTotalPages > 1">
+                  <span class="page-info">第 {{ partCurrentPage }} / {{ partTotalPages }} 页</span>
+                  <button class="page-btn" :class="{ disabled: partCurrentPage <= 1 }" @click="partCurrentPage > 1 && partCurrentPage--">‹</button>
+                  <template v-for="p in partTotalPages" :key="p">
+                    <button class="page-btn" :class="{ active: partCurrentPage === p }" @click="partCurrentPage = p">{{ p }}</button>
+                  </template>
+                  <button class="page-btn" :class="{ disabled: partCurrentPage >= partTotalPages }" @click="partCurrentPage < partTotalPages && partCurrentPage++">›</button>
+                </div>
+              </div>
+            </div>
+          </template>
+
+          <!-- BOM管理Tab -->
+          <template v-if="partTab === 'bom'">
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">物料清单 BOM（组成关系）</h3>
+                <div class="card-actions">
+                  <button class="btn btn-primary" @click="openBomAdd">＋ 新增BOM关系</button>
+                </div>
+              </div>
+              <div class="table-responsive">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>关系ID</th>
+                      <th>父件</th>
+                      <th>子件</th>
+                      <th>版本</th>
+                      <th>操作</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr v-for="b in bomLinks" :key="b.id">
+                      <td>{{ b.id }}</td>
+                      <td><span class="tag tag-blue">{{ getPartName(b.parent_part_id) }}</span> ({{ b.parent_part_id }})</td>
+                      <td><span class="tag tag-green">{{ getPartName(b.child_part_id) }}</span> ({{ b.child_part_id }})</td>
+                      <td><span class="version-badge">v{{ b.version }}</span></td>
+                      <td>
+                        <button class="btn btn-text btn-small" style="color: #ff4d4f;" @click="confirmDeleteBom(b)">🗑️ 删除</button>
+                      </td>
+                    </tr>
+                    <tr v-if="bomLinks.length === 0">
+                      <td colspan="5">
+                        <div class="empty-state">
+                          <div class="empty-icon">🔗</div>
+                          <div class="empty-text">暂无BOM关系</div>
+                        </div>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </template>
+        </template>
+
+        <!-- 物料编辑弹窗 -->
+        <div class="modal-overlay" v-if="partModalVisible" @click.self="partModalVisible = false">
+          <div class="modal">
+            <div class="modal-header">
+              <h3 class="modal-title">{{ partIsEdit ? '编辑物料' : '新增物料' }}</h3>
+              <button class="modal-close" @click="partModalVisible = false">✕</button>
+            </div>
+            <div class="modal-body">
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">物料名称 <span class="required">*</span></label>
+                  <input class="form-control" v-model="partForm.MaterialName" placeholder="请输入物料名称">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">规格型号</label>
+                  <input class="form-control" v-model="partForm.specModel" placeholder="请输入规格型号">
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">供应商</label>
+                  <input class="form-control" v-model="partForm.Supplier" placeholder="请输入供应商">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">版本</label>
+                  <input class="form-control" v-model="partForm.version" placeholder="如 1.0">
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">库存数量</label>
+                  <input class="form-control" type="number" v-model.number="partForm.stockQuantity" placeholder="请输入库存数量">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">单位</label>
+                  <select class="form-control" v-model="partForm.stockQuantity_unit">
+                    <option value="件">件</option>
+                    <option value="台">台</option>
+                    <option value="套">套</option>
+                    <option value="根">根</option>
+                    <option value="个">个</option>
+                    <option value="kg">kg</option>
+                    <option value="m">m</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">物料分类</label>
+                <select class="form-control" v-model="partForm.categoryId">
+                  <option value="">请选择分类</option>
+                  <option v-for="fc in flatCategoryList" :key="fc.id" :value="fc.id">
+                    {{ fc.path }}
+                  </option>
+                </select>
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button class="btn" @click="partModalVisible = false">取 消</button>
+              <button class="btn btn-primary" @click="savePart">确 定</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 物料删除确认 -->
+        <div class="modal-overlay" v-if="partDeleteConfirm" @click.self="partDeleteConfirm = false">
+          <div class="modal" style="max-width: 420px;">
+            <div class="modal-header">
+              <h3 class="modal-title">确认删除</h3>
+              <button class="modal-close" @click="partDeleteConfirm = false">✕</button>
+            </div>
+            <div class="modal-body">
+              <div class="confirm-icon">⚠️</div>
+              <div class="confirm-text">确定要删除物料「<strong>{{ partDeleteTarget?.MaterialName }}</strong>」吗？<br>同时将删除相关BOM关系，此操作不可恢复。</div>
+            </div>
+            <div class="modal-footer">
+              <button class="btn" @click="partDeleteConfirm = false">取 消</button>
+              <button class="btn btn-danger" @click="doDeletePart">确认删除</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 分类新增弹窗 -->
+        <div class="modal-overlay" v-if="catModalVisible" @click.self="catModalVisible = false">
+          <div class="modal" style="max-width: 480px;">
+            <div class="modal-header">
+              <h3 class="modal-title">新增物料分类</h3>
+              <button class="modal-close" @click="catModalVisible = false">✕</button>
+            </div>
+            <div class="modal-body">
+              <div class="form-group" v-if="catForm.parentId">
+                <label class="form-label">父级分类</label>
+                <input class="form-control" :value="catForm.parentName" disabled>
+              </div>
+              <div class="form-group" v-else>
+                <label class="form-label">添加位置</label>
+                <input class="form-control" value="顶级分类" disabled>
+              </div>
+              <div class="form-group">
+                <label class="form-label">分类名称 <span class="required">*</span></label>
+                <input class="form-control" v-model="catForm.name" placeholder="请输入新分类名称">
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button class="btn" @click="catModalVisible = false">取 消</button>
+              <button class="btn btn-primary" @click="saveCat">确 定</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 分类删除确认 -->
+        <div class="modal-overlay" v-if="catDeleteConfirm" @click.self="catDeleteConfirm = false">
+          <div class="modal" style="max-width: 420px;">
+            <div class="modal-header">
+              <h3 class="modal-title">确认删除分类</h3>
+              <button class="modal-close" @click="catDeleteConfirm = false">✕</button>
+            </div>
+            <div class="modal-body">
+              <div class="confirm-icon">⚠️</div>
+              <div class="confirm-text">确定要删除分类「<strong>{{ catDeleteTarget?.name }}</strong>」及其所有子分类吗？</div>
+            </div>
+            <div class="modal-footer">
+              <button class="btn" @click="catDeleteConfirm = false">取 消</button>
+              <button class="btn btn-danger" @click="doDeleteCat">确认删除</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- BOM新增弹窗 -->
+        <div class="modal-overlay" v-if="bomModalVisible" @click.self="bomModalVisible = false">
+          <div class="modal">
+            <div class="modal-header">
+              <h3 class="modal-title">新增BOM关系</h3>
+              <button class="modal-close" @click="bomModalVisible = false">✕</button>
+            </div>
+            <div class="modal-body">
+              <div class="form-group">
+                <label class="form-label">父件 <span class="required">*</span></label>
+                <select class="form-control" v-model="bomForm.parent_part_id">
+                  <option value="">请选择父件</option>
+                  <option v-for="p in parts" :key="p.id" :value="p.id">{{ p.MaterialName }} ({{ p.MaterialId }})</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">子件 <span class="required">*</span></label>
+                <select class="form-control" v-model="bomForm.child_part_id">
+                  <option value="">请选择子件</option>
+                  <option v-for="p in parts" :key="p.id" :value="p.id">{{ p.MaterialName }} ({{ p.MaterialId }})</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">版本</label>
+                <input class="form-control" type="number" step="0.1" v-model.number="bomForm.version" placeholder="如 1.0">
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button class="btn" @click="bomModalVisible = false">取 消</button>
+              <button class="btn btn-primary" @click="saveBomLink">确 定</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- BOM查看弹窗 -->
+        <div class="modal-overlay" v-if="bomViewVisible" @click.self="bomViewVisible = false">
+          <div class="modal">
+            <div class="modal-header">
+              <h3 class="modal-title">BOM结构 — {{ getPartName(bomViewPartId) }}</h3>
+              <button class="modal-close" @click="bomViewVisible = false">✕</button>
+            </div>
+            <div class="modal-body">
+              <div class="bom-tree">
+                <div class="tree-root tree-node">
+                  <div class="tree-node-item" style="background: #e6f7ff; border-color: #91d5ff;">
+                    <span class="tree-node-icon">📦</span>
+                    <strong>{{ getPartName(bomViewPartId) }}</strong>
+                    <span class="version-badge" style="margin-left: 8px;">父件</span>
+                  </div>
+                  <template v-if="getBomChildren(bomViewPartId).length > 0">
+                    <div class="tree-node" v-for="child in getBomChildren(bomViewPartId)" :key="child.id">
+                      <div class="tree-node-item">
+                        <span class="tree-node-icon">🔩</span>
+                        <span>{{ child.childName }}</span>
+                        <span class="tag tag-green" style="margin-left: 8px;">{{ child.childSpec }}</span>
+                        <span class="version-badge" style="margin-left: 8px;">v{{ child.childVersion }}</span>
+                      </div>
+                    </div>
+                  </template>
+                  <div v-else style="margin-left: 28px; padding: 12px; color: #909399; font-size: 13px;">
+                    该物料暂无子件
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button class="btn" @click="bomViewVisible = false">关 闭</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- BOM删除确认 -->
+        <div class="modal-overlay" v-if="bomDeleteConfirm" @click.self="bomDeleteConfirm = false">
+          <div class="modal" style="max-width: 420px;">
+            <div class="modal-header">
+              <h3 class="modal-title">确认删除</h3>
+              <button class="modal-close" @click="bomDeleteConfirm = false">✕</button>
+            </div>
+            <div class="modal-body">
+              <div class="confirm-icon">⚠️</div>
+              <div class="confirm-text">确定要删除此BOM关系吗？</div>
+            </div>
+            <div class="modal-footer">
+              <button class="btn" @click="bomDeleteConfirm = false">取 消</button>
+              <button class="btn btn-danger" @click="doDeleteBom">确认删除</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== 工序管理 ==================== -->
+        <template v-if="activeModule === 'procedure'">
+          <!-- 工艺流程图 -->
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">行星减速器核心零件 — 生产工艺流程</h3>
+            </div>
+            <div class="flow-chart">
+              <template v-for="(proc, index) in procedures" :key="proc.id">
+                <div class="flow-step">
+                  <div class="flow-step-box" :style="{
+                    background: [
+                      'linear-gradient(135deg, #1890ff, #096dd9)',
+                      'linear-gradient(135deg, #13c2c2, #006d75)',
+                      'linear-gradient(135deg, #722ed1, #531dab)',
+                      'linear-gradient(135deg, #fa8c16, #d46b08)',
+                      'linear-gradient(135deg, #52c41a, #389e0d)'
+                    ][index % 5]
+                  }">
+                    <div class="step-num">{{ proc.processStep }}</div>
+                    <div class="step-name">{{ proc.ProcessName }}</div>
+                  </div>
+                </div>
+                <div class="flow-arrow" v-if="index < procedures.length - 1">→</div>
+              </template>
+            </div>
+          </div>
+
+          <!-- 工序列表 -->
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">工序列表</h3>
+              <div class="card-actions">
+                <button class="btn btn-primary" @click="openProcAdd">＋ 新增工序</button>
+              </div>
+            </div>
+            <div class="search-bar">
+              <div class="search-input">
+                <span class="search-icon">🔍</span>
+                <input v-model="procSearch" placeholder="搜索工序编号、名称...">
+              </div>
+              <span style="color: #909399; font-size: 13px;">共 {{ filteredProcedures.length }} 条记录</span>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>工序编号</th>
+                    <th>工序名称</th>
+                    <th>工序步骤</th>
+                    <th>操作员</th>
+                    <th>开始时间</th>
+                    <th>结束时间</th>
+                    <th>生产和检测设备</th>
+                    <th>操作</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="proc in filteredProcedures" :key="proc.id">
+                    <td><span class="tag tag-orange">{{ proc.ProcessId }}</span></td>
+                    <td style="font-weight: 500;">{{ proc.ProcessName }}</td>
+                    <td>{{ proc.processStep }}</td>
+                    <td>{{ proc.Operator }}</td>
+                    <td>{{ proc.StartTime }}</td>
+                    <td>{{ proc.EndTime }}</td>
+                    <td>
+                      <template v-if="proc.equipmentIds && proc.equipmentIds.length > 0">
+                        <span class="tag tag-blue" v-for="eqId in proc.equipmentIds" :key="eqId" style="margin: 1px 2px;">{{ getEqName(eqId) }}</span>
+                      </template>
+                      <span v-else style="color: #c0c4cc;">{{ proc.Pro_Teq || '—' }}</span>
+                    </td>
+                    <td>
+                      <div class="table-actions">
+                        <button class="btn btn-text btn-small" @click="openProcEdit(proc)">✏️ 编辑</button>
+                        <button class="btn btn-text btn-small" style="color: #ff4d4f;" @click="confirmDeleteProc(proc)">🗑️ 删除</button>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr v-if="filteredProcedures.length === 0">
+                    <td colspan="8">
+                      <div class="empty-state">
+                        <div class="empty-icon">⚡</div>
+                        <div class="empty-text">暂无工序数据</div>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </template>
+
+        <!-- 工序编辑弹窗 -->
+        <div class="modal-overlay" v-if="procModalVisible" @click.self="procModalVisible = false">
+          <div class="modal">
+            <div class="modal-header">
+              <h3 class="modal-title">{{ procIsEdit ? '编辑工序' : '新增工序' }}</h3>
+              <button class="modal-close" @click="procModalVisible = false">✕</button>
+            </div>
+            <div class="modal-body">
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">工序名称 <span class="required">*</span></label>
+                  <input class="form-control" v-model="procForm.ProcessName" placeholder="请输入工序名称">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">工序步骤</label>
+                  <input class="form-control" v-model="procForm.processStep" placeholder="如：第一步">
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">操作员</label>
+                <input class="form-control" v-model="procForm.Operator" placeholder="请输入操作员">
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">开始时间</label>
+                  <input class="form-control" type="date" v-model="procForm.StartTime">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">结束时间</label>
+                  <input class="form-control" type="date" v-model="procForm.EndTime">
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">生产和检测设备</label>
+                <div style="border: 1px solid #dcdfe6; border-radius: 6px; padding: 8px; max-height: 200px; overflow-y: auto;">
+                  <div v-if="equipments.length === 0" style="color: #c0c4cc; font-size: 13px; text-align: center; padding: 12px;">
+                    暂无设备数据，请先在设备管理中创建
+                  </div>
+                  <div v-for="eq in equipments" :key="eq.id" style="display: flex; align-items: center; padding: 6px 10px; cursor: pointer; border-radius: 4px; margin-bottom: 2px;"
+                    :style="{ background: procForm.equipmentIds.includes(eq.id) ? '#e6f7ff' : 'transparent' }"
+                    @click="toggleEquipmentId(eq.id)">
+                    <input type="checkbox" :checked="procForm.equipmentIds.includes(eq.id)" style="margin-right: 10px; pointer-events: none;">
+                    <span style="font-weight: 500;">{{ eq.equipmentname }}</span>
+                    <span style="color: #909399; font-size: 12px; margin-left: 8px;">({{ eq.equipmentId }} | {{ eq.spec_model || '—' }})</span>
+                  </div>
+                </div>
+                <div v-if="procForm.equipmentIds.length > 0" style="margin-top: 6px; font-size: 13px; color: #606266;">
+                  已选 {{ procForm.equipmentIds.length }} 台设备：
+                  <template v-for="(id, idx) in procForm.equipmentIds" :key="id">
+                    <span class="tag tag-blue" style="margin: 2px;">{{ getEqName(id) }}</span>
+                  </template>
+                </div>
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button class="btn" @click="procModalVisible = false">取 消</button>
+              <button class="btn btn-primary" @click="saveProcedure">确 定</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 工序删除确认 -->
+        <div class="modal-overlay" v-if="procDeleteConfirm" @click.self="procDeleteConfirm = false">
+          <div class="modal" style="max-width: 420px;">
+            <div class="modal-header">
+              <h3 class="modal-title">确认删除</h3>
+              <button class="modal-close" @click="procDeleteConfirm = false">✕</button>
+            </div>
+            <div class="modal-body">
+              <div class="confirm-icon">⚠️</div>
+              <div class="confirm-text">确定要删除工序「<strong>{{ procDeleteTarget?.ProcessName }}</strong>」吗？</div>
+            </div>
+            <div class="modal-footer">
+              <button class="btn" @click="procDeleteConfirm = false">取 消</button>
+              <button class="btn btn-danger" @click="doDeleteProc">确认删除</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== 工艺路线管理 ==================== -->
+        <template v-if="activeModule === 'plan'">
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">工艺路线</h3>
+              <div class="card-actions">
+                <button class="btn btn-primary" @click="openPlanAdd">＋ 新增工艺路线</button>
+              </div>
+            </div>
+            <div class="search-bar">
+              <div class="search-input">
+                <span class="search-icon">🔍</span>
+                <input v-model="planSearch" placeholder="搜索工艺编号、名称...">
+              </div>
+              <span style="color: #909399; font-size: 13px;">共 {{ filteredPlans.length }} 条记录</span>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>工艺编号</th>
+                    <th>工艺名称</th>
+                    <th>版本</th>
+                    <th>操作员</th>
+                    <th>操作时间</th>
+                    <th>设备使用情况</th>
+                    <th>工序数</th>
+                    <th>操作</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="plan in filteredPlans" :key="plan.WorkingPlanId">
+                    <td><span class="tag tag-purple">{{ plan.WorkingPlanId }}</span></td>
+                    <td style="font-weight: 500;">{{ plan.WorkingPlanName }}</td>
+                    <td><span class="version-badge">v{{ plan.version }}</span></td>
+                    <td>{{ plan.Operator }}</td>
+                    <td>{{ plan.OperatorTime }}</td>
+                    <td>{{ plan.EqUseStatus }}</td>
+                    <td><span class="tag tag-blue">{{ (plan.procedureIds || []).length }} 道工序</span></td>
+                    <td>
+                      <div class="table-actions">
+                        <button class="btn btn-text btn-small" @click="viewPlanDetail(plan)">📋 详情</button>
+                        <button class="btn btn-text btn-small" @click="openPlanEdit(plan)">✏️ 编辑</button>
+                        <button class="btn btn-text btn-small" style="color: #ff4d4f;" @click="confirmDeletePlan(plan)">🗑️ 删除</button>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr v-if="filteredPlans.length === 0">
+                    <td colspan="8">
+                      <div class="empty-state">
+                        <div class="empty-icon">🛤️</div>
+                        <div class="empty-text">暂无工艺路线数据</div>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </template>
+
+        <!-- 工艺路线编辑弹窗 -->
+        <div class="modal-overlay" v-if="planModalVisible" @click.self="planModalVisible = false">
+          <div class="modal modal-lg">
+            <div class="modal-header">
+              <h3 class="modal-title">{{ planIsEdit ? '编辑工艺路线' : '新增工艺路线' }}</h3>
+              <button class="modal-close" @click="planModalVisible = false">✕</button>
+            </div>
+            <div class="modal-body">
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">工艺名称 <span class="required">*</span></label>
+                  <input class="form-control" v-model="planForm.WorkingPlanName" placeholder="请输入工艺名称">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">版本</label>
+                  <input class="form-control" v-model="planForm.version" placeholder="如 1.0">
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">操作员</label>
+                  <input class="form-control" v-model="planForm.Operator" placeholder="请输入操作员">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">操作时间</label>
+                  <input class="form-control" type="date" v-model="planForm.OperatorTime">
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">设备使用情况</label>
+                <input class="form-control" v-model="planForm.EqUseStatus" placeholder="请输入设备使用情况">
+              </div>
+              <div class="form-group">
+                <label class="form-label">工艺描述</label>
+                <textarea class="form-control" v-model="planForm.description" placeholder="请输入工艺路线描述"></textarea>
+              </div>
+              <div class="form-group">
+                <label class="form-label">选择工序（按顺序勾选）</label>
+                <div style="border: 1px solid #dcdfe6; border-radius: 6px; padding: 12px; max-height: 200px; overflow-y: auto;">
+                  <div v-for="proc in procedures" :key="proc.id" style="display: flex; align-items: center; padding: 8px 12px; cursor: pointer; border-radius: 4px; margin-bottom: 4px;" :style="{ background: planForm.procedureIds.includes(proc.id) ? '#e6f7ff' : 'transparent' }" @click="toggleProcedureId(proc.id)">
+                    <input type="checkbox" :checked="planForm.procedureIds.includes(proc.id)" style="margin-right: 12px; pointer-events: none;">
+                    <span class="tag tag-orange" style="margin-right: 8px;">{{ proc.ProcessId }}</span>
+                    <span style="font-weight: 500;">{{ proc.ProcessName }}</span>
+                    <span style="margin-left: 8px; color: #909399; font-size: 12px;">{{ proc.processStep }}</span>
+                  </div>
+                  <div v-if="procedures.length === 0" style="color: #909399; text-align: center; padding: 16px;">
+                    暂无工序可选，请先创建工序
+                  </div>
+                </div>
+                <div v-if="planForm.procedureIds.length > 0" style="margin-top: 8px; font-size: 13px; color: #606266;">
+                  已选工序顺序：
+                  <template v-for="(id, idx) in planForm.procedureIds" :key="id">
+                    <span class="tag tag-blue" style="margin-right: 4px;">{{ getProcName(id) }}</span>
+                    <span v-if="idx < planForm.procedureIds.length - 1" style="margin-right: 4px;">→</span>
+                  </template>
+                </div>
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button class="btn" @click="planModalVisible = false">取 消</button>
+              <button class="btn btn-primary" @click="savePlan">确 定</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 工艺路线详情弹窗 -->
+        <div class="modal-overlay" v-if="planDetailVisible" @click.self="planDetailVisible = false">
+          <div class="modal modal-lg">
+            <div class="modal-header">
+              <h3 class="modal-title">工艺路线详情</h3>
+              <button class="modal-close" @click="planDetailVisible = false">✕</button>
+            </div>
+            <div class="modal-body" v-if="planDetailData">
+              <div class="plan-detail">
+                <div class="plan-detail-item">
+                  <span class="plan-detail-label">工艺编号：</span>
+                  <span class="plan-detail-value"><span class="tag tag-purple">{{ planDetailData.WorkingPlanId }}</span></span>
+                </div>
+                <div class="plan-detail-item">
+                  <span class="plan-detail-label">工艺名称：</span>
+                  <span class="plan-detail-value" style="font-weight: 600;">{{ planDetailData.WorkingPlanName }}</span>
+                </div>
+                <div class="plan-detail-item">
+                  <span class="plan-detail-label">版本：</span>
+                  <span class="plan-detail-value"><span class="version-badge">v{{ planDetailData.version }}</span></span>
+                </div>
+                <div class="plan-detail-item">
+                  <span class="plan-detail-label">操作员：</span>
+                  <span class="plan-detail-value">{{ planDetailData.Operator }}</span>
+                </div>
+                <div class="plan-detail-item">
+                  <span class="plan-detail-label">操作时间：</span>
+                  <span class="plan-detail-value">{{ planDetailData.OperatorTime }}</span>
+                </div>
+                <div class="plan-detail-item">
+                  <span class="plan-detail-label">设备状况：</span>
+                  <span class="plan-detail-value">{{ planDetailData.EqUseStatus }}</span>
+                </div>
+              </div>
+
+              <div v-if="planDetailData.description" style="margin-bottom: 20px; padding: 12px 16px; background: #f6ffed; border: 1px solid #b7eb8f; border-radius: 6px; font-size: 13px; color: #389e0d;">
+                📝 {{ planDetailData.description }}
+              </div>
+
+              <h4 style="margin-bottom: 12px; font-size: 15px;">工艺流程</h4>
+              <!-- 流程图 -->
+              <div class="flow-chart" v-if="planDetailData.procedureIds && planDetailData.procedureIds.length > 0" style="margin-bottom: 20px;">
+                <template v-for="(id, index) in planDetailData.procedureIds" :key="id">
+                  <div class="flow-step">
+                    <div class="flow-step-box" :style="{
+                      background: [
+                        'linear-gradient(135deg, #1890ff, #096dd9)',
+                        'linear-gradient(135deg, #13c2c2, #006d75)',
+                        'linear-gradient(135deg, #722ed1, #531dab)',
+                        'linear-gradient(135deg, #fa8c16, #d46b08)',
+                        'linear-gradient(135deg, #52c41a, #389e0d)'
+                      ][index % 5]
+                    }">
+                      <div class="step-num">工序{{ index + 1 }}</div>
+                      <div class="step-name">{{ getProcName(id) }}</div>
+                    </div>
+                  </div>
+                  <div class="flow-arrow" v-if="index < planDetailData.procedureIds.length - 1">→</div>
+                </template>
+              </div>
+              <div v-if="!planDetailData.procedureIds || planDetailData.procedureIds.length === 0" style="padding: 16px; text-align: center; color: #c0c4cc; font-size: 13px; background: #fafafa; border-radius: 6px; margin-bottom: 20px;">
+                暂无工序数据，请编辑工艺路线并关联工序
+              </div>
+
+              <!-- 工序详细时间线 -->
+              <h4 style="margin-bottom: 12px; font-size: 15px;">工序明细</h4>
+              <div class="timeline" v-if="planDetailData.procedureIds && planDetailData.procedureIds.length > 0">
+                <div class="timeline-item" v-for="(id, index) in planDetailData.procedureIds" :key="'tl' + id">
+                  <div class="timeline-dot"></div>
+                  <div class="timeline-content">
+                    <div class="timeline-title">{{ getProcName(id) }}</div>
+                    <div class="timeline-desc" v-if="getProcDetail(id).Operator">
+                      操作员：{{ getProcDetail(id).Operator }} &nbsp;|&nbsp;
+                      设备：<template v-if="getProcDetail(id).equipmentIds && getProcDetail(id).equipmentIds.length > 0"><span v-for="eqId in getProcDetail(id).equipmentIds" :key="eqId" class="tag tag-blue" style="margin: 0 2px; font-size: 11px;">{{ getEqName(eqId) }}</span></template><span v-else>{{ getProcDetail(id).Pro_Teq || '—' }}</span> &nbsp;|&nbsp;
+                      时间：{{ getProcDetail(id).StartTime || '—' }} ~ {{ getProcDetail(id).EndTime || '—' }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div v-else style="padding: 16px; text-align: center; color: #c0c4cc; font-size: 13px; background: #fafafa; border-radius: 6px;">
+                暂无工序明细
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button class="btn" @click="planDetailVisible = false">关 闭</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 工艺路线删除确认 -->
+        <div class="modal-overlay" v-if="planDeleteConfirm" @click.self="planDeleteConfirm = false">
+          <div class="modal" style="max-width: 420px;">
+            <div class="modal-header">
+              <h3 class="modal-title">确认删除</h3>
+              <button class="modal-close" @click="planDeleteConfirm = false">✕</button>
+            </div>
+            <div class="modal-body">
+              <div class="confirm-icon">⚠️</div>
+              <div class="confirm-text">确定要删除工艺路线「<strong>{{ planDeleteTarget?.WorkingPlanName }}</strong>」吗？</div>
+            </div>
+            <div class="modal-footer">
+              <button class="btn" @click="planDeleteConfirm = false">取 消</button>
+              <button class="btn btn-danger" @click="doDeletePlan">确认删除</button>
+            </div>
+          </div>
+        </div>
+
+      </div> <!-- end content-area -->
+    </div> <!-- end main-content -->
+  </div> <!-- end app-container -->
+
+  <!-- 全局通知 -->
+  <div class="toast-container">
+    <div class="toast" v-for="t in toasts" :key="t.id" :class="'toast-' + t.type">
+      <span v-if="t.type==='success'">✅</span>
+      <span v-if="t.type==='error'">❌</span>
+      <span v-if="t.type==='warning'">⚠️</span>
+      <span v-if="t.type==='info'">ℹ️</span>
+      {{ t.msg }}
+    </div>
+  </div>
+</div>
+
+<!-- Vue 3 CDN -->
+<script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+<!-- 数据存储（HTTP API 适配层，连接 Spring Boot 后端） -->
+<script src="js/api-store.js"></script>
+<!-- 应用逻辑 -->
+<script src="js/app.js"></script>
+</body>
+</html>
