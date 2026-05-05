@@ -2,7 +2,6 @@ package com.industrial.miniapp.controller;
 
 import com.industrial.miniapp.common.R;
 import com.industrial.miniapp.service.PartService;
-import com.industrial.miniapp.service.BomLinkService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 
@@ -19,11 +18,9 @@ import java.util.Map;
 public class PartController {
 
     private final PartService partService;
-    private final BomLinkService bomLinkService;
 
-    public PartController(PartService partService, BomLinkService bomLinkService) {
+    public PartController(PartService partService) {
         this.partService = partService;
-        this.bomLinkService = bomLinkService;
     }
 
     /**

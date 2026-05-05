@@ -347,6 +347,122 @@ const AppStore = {
     if (res.code !== 200) throw new Error(res.message || res.msg || '分类关系删除失败');
   },
 
+  // ==================== 质量检测管理 ====================
+
+  async getInspections(keyword) {
+    const url = keyword ? '/inspections?keyword=' + encodeURIComponent(keyword) : '/inspections';
+    const res = await this._request(url);
+    if (res.code !== 200) {
+      console.warn('[AppStore] 检测列表获取失败:', res.message || res.msg);
+      return [];
+    }
+    return res.data || [];
+  },
+
+  async addInspection(data) {
+    const res = await this._request('/inspections', { method: 'POST', body: data });
+    if (res.code !== 200) throw new Error(res.message || res.msg || '检测记录添加失败');
+    return res.data;
+  },
+
+  async updateInspection(data) {
+    const res = await this._request('/inspections/' + data.id, { method: 'PUT', body: data });
+    if (res.code !== 200) throw new Error(res.message || res.msg || '检测记录更新失败');
+    return res.data;
+  },
+
+  async deleteInspection(id) {
+    const res = await this._request('/inspections/' + id, { method: 'DELETE' });
+    if (res.code !== 200) throw new Error(res.message || res.msg || '检测记录删除失败');
+  },
+
+  // ==================== 生产工单管理 ====================
+
+  async getOrders(keyword) {
+    const url = keyword ? '/orders?keyword=' + encodeURIComponent(keyword) : '/orders';
+    const res = await this._request(url);
+    if (res.code !== 200) {
+      console.warn('[AppStore] 工单列表获取失败:', res.message || res.msg);
+      return [];
+    }
+    return res.data || [];
+  },
+
+  async addOrder(data) {
+    const res = await this._request('/orders', { method: 'POST', body: data });
+    if (res.code !== 200) throw new Error(res.message || res.msg || '工单添加失败');
+    return res.data;
+  },
+
+  async updateOrder(data) {
+    const res = await this._request('/orders/' + data.id, { method: 'PUT', body: data });
+    if (res.code !== 200) throw new Error(res.message || res.msg || '工单更新失败');
+    return res.data;
+  },
+
+  async deleteOrder(id) {
+    const res = await this._request('/orders/' + id, { method: 'DELETE' });
+    if (res.code !== 200) throw new Error(res.message || res.msg || '工单删除失败');
+  },
+
+  // ==================== 设备维保管理 ====================
+
+  async getMaintenanceRecords(keyword) {
+    const url = keyword ? '/maintenance?keyword=' + encodeURIComponent(keyword) : '/maintenance';
+    const res = await this._request(url);
+    if (res.code !== 200) {
+      console.warn('[AppStore] 维保列表获取失败:', res.message || res.msg);
+      return [];
+    }
+    return res.data || [];
+  },
+
+  async addMaintenanceRecord(data) {
+    const res = await this._request('/maintenance', { method: 'POST', body: data });
+    if (res.code !== 200) throw new Error(res.message || res.msg || '维保记录添加失败');
+    return res.data;
+  },
+
+  async updateMaintenanceRecord(data) {
+    const res = await this._request('/maintenance/' + data.id, { method: 'PUT', body: data });
+    if (res.code !== 200) throw new Error(res.message || res.msg || '维保记录更新失败');
+    return res.data;
+  },
+
+  async deleteMaintenanceRecord(id) {
+    const res = await this._request('/maintenance/' + id, { method: 'DELETE' });
+    if (res.code !== 200) throw new Error(res.message || res.msg || '维保记录删除失败');
+  },
+
+  // ==================== 出入库管理 ====================
+
+  async getStockRecords(keyword) {
+    const url = keyword ? '/stock?keyword=' + encodeURIComponent(keyword) : '/stock';
+    const res = await this._request(url);
+    if (res.code !== 200) {
+      console.warn('[AppStore] 出入库列表获取失败:', res.message || res.msg);
+      return [];
+    }
+    return res.data || [];
+  },
+
+  async addStockRecord(data) {
+    const res = await this._request('/stock', { method: 'POST', body: data });
+    if (res.code !== 200) throw new Error(res.message || res.msg || '出入库记录添加失败');
+    return res.data;
+  },
+
+  async updateStockRecord(data) {
+    const res = await this._request('/stock/' + data.id, { method: 'PUT', body: data });
+    if (res.code !== 200) throw new Error(res.message || res.msg || '出入库记录更新失败');
+    return res.data;
+  },
+
+  async deleteStockRecord(id) {
+    const res = await this._request('/stock/' + id, { method: 'DELETE' });
+    if (res.code !== 200) throw new Error(res.message || res.msg || '出入库记录删除失败');
+  },
+
   /**
    * 客户端工具：将分类树展平为列表
    * @param {Array} tree 分类树
@@ -365,6 +481,116 @@ const AppStore = {
       }
     }
     return result;
+  },
+
+  // ==================== 基础配置数据管理 ====================
+
+  async getCurrencies(keyword) {
+    const url = keyword ? '/base-config/currencies?keyword=' + encodeURIComponent(keyword) : '/base-config/currencies';
+    const res = await this._request(url);
+    return res.code === 200 ? (res.data || []) : [];
+  },
+  async addCurrency(data) {
+    const res = await this._request('/base-config/currencies', { method: 'POST', body: data });
+    if (res.code !== 200) throw new Error(res.message || '货币添加失败');
+    return res.data;
+  },
+  async updateCurrency(data) {
+    const res = await this._request('/base-config/currencies/' + data.id, { method: 'PUT', body: data });
+    if (res.code !== 200) throw new Error(res.message || '货币更新失败');
+    return res.data;
+  },
+  async deleteCurrency(id) {
+    const res = await this._request('/base-config/currencies/' + id, { method: 'DELETE' });
+    if (res.code !== 200) throw new Error(res.message || '货币删除失败');
+  },
+
+  async getUnits(keyword) {
+    const url = keyword ? '/base-config/units?keyword=' + encodeURIComponent(keyword) : '/base-config/units';
+    const res = await this._request(url);
+    return res.code === 200 ? (res.data || []) : [];
+  },
+  async addUnit(data) {
+    const res = await this._request('/base-config/units', { method: 'POST', body: data });
+    if (res.code !== 200) throw new Error(res.message || '单位添加失败');
+    return res.data;
+  },
+  async updateUnit(data) {
+    const res = await this._request('/base-config/units/' + data.id, { method: 'PUT', body: data });
+    if (res.code !== 200) throw new Error(res.message || '单位更新失败');
+    return res.data;
+  },
+  async deleteUnit(id) {
+    const res = await this._request('/base-config/units/' + id, { method: 'DELETE' });
+    if (res.code !== 200) throw new Error(res.message || '单位删除失败');
+  },
+
+  async getRegions(keyword) {
+    const url = keyword ? '/base-config/regions?keyword=' + encodeURIComponent(keyword) : '/base-config/regions';
+    const res = await this._request(url);
+    return res.code === 200 ? (res.data || []) : [];
+  },
+  async addRegion(data) {
+    const res = await this._request('/base-config/regions', { method: 'POST', body: data });
+    if (res.code !== 200) throw new Error(res.message || '区域添加失败');
+    return res.data;
+  },
+  async updateRegion(data) {
+    const res = await this._request('/base-config/regions/' + data.id, { method: 'PUT', body: data });
+    if (res.code !== 200) throw new Error(res.message || '区域更新失败');
+    return res.data;
+  },
+  async deleteRegion(id) {
+    const res = await this._request('/base-config/regions/' + id, { method: 'DELETE' });
+    if (res.code !== 200) throw new Error(res.message || '区域删除失败');
+  },
+
+  async getMaterialTypes(keyword) {
+    const url = keyword ? '/base-config/material-types?keyword=' + encodeURIComponent(keyword) : '/base-config/material-types';
+    const res = await this._request(url);
+    return res.code === 200 ? (res.data || []) : [];
+  },
+  async addMaterialType(data) {
+    const res = await this._request('/base-config/material-types', { method: 'POST', body: data });
+    if (res.code !== 200) throw new Error(res.message || '物料类型添加失败');
+    return res.data;
+  },
+  async updateMaterialType(data) {
+    const res = await this._request('/base-config/material-types/' + data.id, { method: 'PUT', body: data });
+    if (res.code !== 200) throw new Error(res.message || '物料类型更新失败');
+    return res.data;
+  },
+  async deleteMaterialType(id) {
+    const res = await this._request('/base-config/material-types/' + id, { method: 'DELETE' });
+    if (res.code !== 200) throw new Error(res.message || '物料类型删除失败');
+  },
+
+  // ==================== 成本管理 ====================
+
+  async getCostItems() {
+    const res = await this._request('/cost-items');
+    return res.code === 200 ? (res.data || []) : [];
+  },
+  async getCostByPartId(partId) {
+    const res = await this._request('/cost-items/part/' + partId);
+    return res.code === 200 ? res.data : null;
+  },
+  async saveCostItem(data) {
+    const res = await this._request('/cost-items', { method: 'POST', body: data });
+    if (res.code !== 200) throw new Error(res.message || '成本项保存失败');
+    return res.data;
+  },
+  async calculateCost(partId) {
+    const res = await this._request('/cost-items/calculate/' + partId, { method: 'POST' });
+    if (res.code !== 200) throw new Error(res.message || '成本计算失败');
+    return res.data;
+  },
+
+  // ==================== 元数据字典 ====================
+
+  async getMetadata() {
+    const res = await this._request('/metadata');
+    return res.code === 200 ? (res.data || []) : [];
   }
 };
 

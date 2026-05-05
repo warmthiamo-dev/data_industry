@@ -4,6 +4,15 @@
  */
 const { createApp, ref, reactive, computed, watch, onMounted, nextTick } = Vue;
 
+// ==================== 工具函数 ====================
+function debounce(fn, delay = 300) {
+  let timer = null;
+  return function (...args) {
+    clearTimeout(timer);
+    timer = setTimeout(() => fn.apply(this, args), delay);
+  };
+}
+
 const app = createApp({
   setup() {
     // ==================== 认证状态 ====================
@@ -15,6 +24,20 @@ const app = createApp({
     const registerForm = reactive({ username: '', password: '', confirmPassword: '', securityQ: '', securityA: '' });
     const forgotForm = reactive({ username: '', securityQ: '', securityA: '', newPassword: '', step: 1 });
 
+    // ==================== 全局 Loading & 提交锁 ====================
+    const globalLoading = ref(false);
+    const saving = ref(false); // 防重复提交锁
+
+    // ==================== 暗色模式 ====================
+    const darkMode = ref(localStorage.getItem('indApp_darkMode') === 'true');
+    function toggleDarkMode() {
+      darkMode.value = !darkMode.value;
+      localStorage.setItem('indApp_darkMode', darkMode.value);
+      document.documentElement.classList.toggle('dark', darkMode.value);
+    }
+    // 初始化暗色模式
+    if (darkMode.value) document.documentElement.classList.add('dark');
+
     // 检查是否已登录
     function checkAuth() {
       const user = AppStore.getCurrentUser();
@@ -23,6 +46,8 @@ const app = createApp({
 
     async function doLogin() {
       if (!loginForm.username || !loginForm.password) { showToast('请输入用户名和密码', 'warning'); return; }
+      if (saving.value) return;
+      saving.value = true;
       try {
         const res = await AppStore.login(loginForm.username, loginForm.password);
         if (res.ok) {
@@ -30,18 +55,21 @@ const app = createApp({
           isLoggedIn.value = true;
           showToast(res.msg);
           loginForm.username = ''; loginForm.password = '';
-          // 登录成功后加载所有数据
           await loadAllData();
         } else {
           showToast(res.msg, 'error');
         }
       } catch (e) {
         showToast('登录请求失败，请检查网络', 'error');
+      } finally {
+        saving.value = false;
       }
     }
 
     async function doRegister() {
       if (registerForm.password !== registerForm.confirmPassword) { showToast('两次密码输入不一致', 'error'); return; }
+      if (saving.value) return;
+      saving.value = true;
       try {
         const res = await AppStore.register(registerForm.username, registerForm.password, registerForm.securityQ, registerForm.securityA);
         if (res.ok) {
@@ -53,6 +81,8 @@ const app = createApp({
         }
       } catch (e) {
         showToast('注册请求失败，请检查网络', 'error');
+      } finally {
+        saving.value = false;
       }
     }
 
@@ -74,6 +104,8 @@ const app = createApp({
     async function doResetPassword() {
       if (!forgotForm.securityA) { showToast('请回答安全问题', 'warning'); return; }
       if (!forgotForm.newPassword) { showToast('请输入新密码', 'warning'); return; }
+      if (saving.value) return;
+      saving.value = true;
       try {
         const res = await AppStore.resetPassword(forgotForm.username, forgotForm.securityA, forgotForm.newPassword);
         if (res.ok) {
@@ -85,6 +117,8 @@ const app = createApp({
         }
       } catch (e) {
         showToast('密码重置失败，请检查网络', 'error');
+      } finally {
+        saving.value = false;
       }
     }
 
@@ -104,15 +138,16 @@ const app = createApp({
 
     // ==================== 全局状态 ====================
     const activeModule = ref('dashboard');
-    const toasts = ref([]);
 
-    // ==================== 通知系统 ====================
+    // ==================== 通知系统（纯 DOM，不依赖 Vue 挂载范围）====================
     function showToast(msg, type = 'success') {
-      const id = Date.now();
-      toasts.value.push({ id, msg, type });
-      setTimeout(() => {
-        toasts.value = toasts.value.filter(t => t.id !== id);
-      }, 3000);
+      const container = document.getElementById('toast-root');
+      if (!container) return;
+      const el = document.createElement('div');
+      el.className = 'toast toast-' + type;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 3000);
     }
 
     // ==================== 设备管理 ====================
@@ -162,6 +197,8 @@ const app = createApp({
     }
     async function saveEquipment() {
       if (!eqForm.equipmentname) { showToast('请输入设备名称', 'error'); return; }
+      if (saving.value) return;
+      saving.value = true;
       try {
         if (eqIsEdit.value) {
           await AppStore.updateEquipment({ ...eqForm });
@@ -173,14 +210,24 @@ const app = createApp({
         showToast(eqIsEdit.value ? '设备信息修改成功' : '设备注册成功');
       } catch (e) {
         showToast('操作失败: ' + (e.message || '网络错误'), 'error');
+      } finally {
+        saving.value = false;
       }
     }
     function confirmDeleteEq(eq) { eqDeleteTarget.value = eq; eqDeleteConfirm.value = true; }
     async function doDeleteEq() {
-      await AppStore.deleteEquipment(eqDeleteTarget.value.id);
-      eqDeleteConfirm.value = false;
-      showToast('设备已删除');
-      await loadEquipments();
+      if (saving.value) return;
+      saving.value = true;
+      try {
+        await AppStore.deleteEquipment(eqDeleteTarget.value.id);
+        eqDeleteConfirm.value = false;
+        showToast('设备已删除');
+        await loadEquipments();
+      } catch (e) {
+        showToast('删除失败: ' + (e.message || '网络错误'), 'error');
+      } finally {
+        saving.value = false;
+      }
     }
 
     // ==================== 物料管理 ====================
@@ -192,7 +239,7 @@ const app = createApp({
     const partIsEdit = ref(false);
     const partForm = reactive({
       MaterialId: null, MaterialName: '', specModel: '', Supplier: '',
-      stockQuantity: '', stockQuantity_unit: '件', categoryId: '', version: '1.0'
+      stockQuantity: '', stockQuantity_unit: '件', categoryId: '', materialTypeId: '', version: '1.0'
     });
     const partCurrentPage = ref(1);
     const partPageSize = 8;
@@ -258,17 +305,19 @@ const app = createApp({
     function openPartAdd() {
       partIsEdit.value = false;
       // 预选当前选中的分类
-      Object.assign(partForm, { MaterialId: null, MaterialName: '', specModel: '', Supplier: '', stockQuantity: '', stockQuantity_unit: '件', categoryId: selectedCategory.value || '', version: '1.0' });
+      Object.assign(partForm, { MaterialId: null, MaterialName: '', specModel: '', Supplier: '', stockQuantity: '', stockQuantity_unit: '件', categoryId: selectedCategory.value || '', materialTypeId: '', version: '1.0' });
       partModalVisible.value = true;
     }
     function openPartEdit(p) {
       partIsEdit.value = true;
       const catId = partCategoryMap.value[String(p.id)] || '';
-      Object.assign(partForm, { ...p, categoryId: catId });
+      Object.assign(partForm, { ...p, categoryId: catId, materialTypeId: p.materialTypeId || '' });
       partModalVisible.value = true;
     }
     async function savePart() {
       if (!partForm.MaterialName) { showToast('请输入物料名称', 'error'); return; }
+      if (saving.value) return;
+      saving.value = true;
       try {
         const categoryId = partForm.categoryId || '';
         const partData = { ...partForm };
@@ -294,10 +343,14 @@ const app = createApp({
         showToast(partIsEdit.value ? '物料信息修改成功' : '物料创建成功');
       } catch (e) {
         showToast('操作失败: ' + (e.message || '网络错误'), 'error');
+      } finally {
+        saving.value = false;
       }
     }
     function confirmDeletePart(p) { partDeleteTarget.value = p; partDeleteConfirm.value = true; }
     async function doDeletePart() {
+      if (saving.value) return;
+      saving.value = true;
       try {
         await AppStore.deletePart(partDeleteTarget.value.id);
         partDeleteConfirm.value = false;
@@ -307,6 +360,8 @@ const app = createApp({
       } catch (e) {
         partDeleteConfirm.value = false;
         showToast('删除失败: ' + (e.message || e));
+      } finally {
+        saving.value = false;
       }
     }
     function selectCategory(catId) {
@@ -341,6 +396,8 @@ const app = createApp({
     }
     async function saveCat() {
       if (!catForm.name.trim()) { showToast('请输入分类名称', 'error'); return; }
+      if (saving.value) return;
+      saving.value = true;
       try {
         await AppStore.addCategory(catForm.name.trim(), catForm.parentId);
         catModalVisible.value = false;
@@ -348,6 +405,8 @@ const app = createApp({
         showToast('分类添加成功');
       } catch (e) {
         showToast('分类创建失败: ' + (e.message || '网络错误'), 'error');
+      } finally {
+        saving.value = false;
       }
     }
     function confirmDeleteCat(catId, catName) {
@@ -355,6 +414,8 @@ const app = createApp({
       catDeleteConfirm.value = true;
     }
     async function doDeleteCat() {
+      if (saving.value) return;
+      saving.value = true;
       try {
         await AppStore.deleteCategory(catDeleteTarget.value.id);
         catDeleteConfirm.value = false;
@@ -363,13 +424,15 @@ const app = createApp({
       } catch (e) {
         catDeleteConfirm.value = false;
         showToast('分类删除失败: ' + (e.message || '网络错误'), 'error');
+      } finally {
+        saving.value = false;
       }
     }
 
     // ==================== BOM管理 ====================
     const bomLinks = ref([]);
     const bomModalVisible = ref(false);
-    const bomForm = reactive({ parent_part_id: '', child_part_id: '', version: 1.0 });
+    const bomForm = reactive({ parent_part_id: '', child_part_id: '', quantity: 1, version: 1.0 });
     const bomViewVisible = ref(false);
     const bomViewPartId = ref(null);
     const bomDeleteConfirm = ref(false);
@@ -383,18 +446,21 @@ const app = createApp({
       return p ? p.MaterialName : '未知物料';
     }
     function openBomAdd() {
-      Object.assign(bomForm, { parent_part_id: '', child_part_id: '', version: 1.0 });
+      Object.assign(bomForm, { parent_part_id: '', child_part_id: '', quantity: 1, version: 1.0 });
       bomModalVisible.value = true;
     }
     async function saveBomLink() {
       if (!bomForm.parent_part_id || !bomForm.child_part_id) { showToast('请选择父件和子件', 'error'); return; }
       if (bomForm.parent_part_id === bomForm.child_part_id) { showToast('父件和子件不能相同', 'error'); return; }
+      if (saving.value) return;
+      saving.value = true;
       try {
         const childPart = parts.value.find(p => String(p.id) === String(bomForm.child_part_id));
         await AppStore.addBomLink({
           parent_part_id: bomForm.parent_part_id,
           child_part_id: bomForm.child_part_id,
           child_master_id: childPart ? childPart._masterId : bomForm.child_part_id,
+          quantity: Number(bomForm.quantity),
           version: Number(bomForm.version)
         });
         bomModalVisible.value = false;
@@ -402,6 +468,8 @@ const app = createApp({
         showToast('BOM关系创建成功');
       } catch (e) {
         showToast('操作失败: ' + (e.message || '网络错误'), 'error');
+      } finally {
+        saving.value = false;
       }
     }
     function viewBom(partId) {
@@ -411,15 +479,23 @@ const app = createApp({
     function getBomChildren(partId) {
       return bomLinks.value.filter(b => String(b.parent_part_id) === String(partId)).map(b => {
         const p = parts.value.find(pp => String(pp.id) === String(b.child_part_id));
-        return { ...b, childName: p ? p.MaterialName : '未知', childSpec: p ? p.specModel : '', childVersion: p ? p.version : '' };
+        return { ...b, childName: p ? p.MaterialName : '未知', childSpec: p ? p.specModel : '', childVersion: p ? p.version : '', quantity: b.quantity || 1 };
       });
     }
     function confirmDeleteBom(b) { bomDeleteTarget.value = b; bomDeleteConfirm.value = true; }
     async function doDeleteBom() {
-      await AppStore.deleteBomLink(bomDeleteTarget.value.id);
-      bomDeleteConfirm.value = false;
-      showToast('BOM关系已删除');
-      await loadBomLinks();
+      if (saving.value) return;
+      saving.value = true;
+      try {
+        await AppStore.deleteBomLink(bomDeleteTarget.value.id);
+        bomDeleteConfirm.value = false;
+        showToast('BOM关系已删除');
+        await loadBomLinks();
+      } catch (e) {
+        showToast('删除失败: ' + (e.message || '网络错误'), 'error');
+      } finally {
+        saving.value = false;
+      }
     }
 
     // ==================== 工序管理 ====================
@@ -456,6 +532,8 @@ const app = createApp({
     }
     async function saveProcedure() {
       if (!procForm.ProcessName) { showToast('请输入工序名称', 'error'); return; }
+      if (saving.value) return;
+      saving.value = true;
       try {
         if (procIsEdit.value) {
           await AppStore.updateProcedure({ ...procForm, equipmentIds: [...procForm.equipmentIds] });
@@ -467,14 +545,24 @@ const app = createApp({
         showToast(procIsEdit.value ? '工序信息修改成功' : '工序创建成功');
       } catch (e) {
         showToast('操作失败: ' + (e.message || '网络错误'), 'error');
+      } finally {
+        saving.value = false;
       }
     }
     function confirmDeleteProc(p) { procDeleteTarget.value = p; procDeleteConfirm.value = true; }
     async function doDeleteProc() {
-      await AppStore.deleteProcedure(procDeleteTarget.value.id);
-      procDeleteConfirm.value = false;
-      showToast('工序已删除');
-      await loadProcedures();
+      if (saving.value) return;
+      saving.value = true;
+      try {
+        await AppStore.deleteProcedure(procDeleteTarget.value.id);
+        procDeleteConfirm.value = false;
+        showToast('工序已删除');
+        await loadProcedures();
+      } catch (e) {
+        showToast('删除失败: ' + (e.message || '网络错误'), 'error');
+      } finally {
+        saving.value = false;
+      }
     }
     function getEqName(id) {
       const eq = equipments.value.find(e => String(e.id) === String(id));
@@ -525,6 +613,8 @@ const app = createApp({
     }
     async function savePlan() {
       if (!planForm.WorkingPlanName) { showToast('请输入工艺名称', 'error'); return; }
+      if (saving.value) return;
+      saving.value = true;
       try {
         if (planIsEdit.value) {
           await AppStore.updatePlan({ ...planForm, procedureIds: [...planForm.procedureIds] });
@@ -536,14 +626,24 @@ const app = createApp({
         showToast(planIsEdit.value ? '工艺路线修改成功' : '工艺路线创建成功');
       } catch (e) {
         showToast('操作失败: ' + (e.message || '网络错误'), 'error');
+      } finally {
+        saving.value = false;
       }
     }
     function confirmDeletePlan(p) { planDeleteTarget.value = p; planDeleteConfirm.value = true; }
     async function doDeletePlan() {
-      await AppStore.deletePlan(planDeleteTarget.value.id);
-      planDeleteConfirm.value = false;
-      showToast('工艺路线已删除');
-      await loadPlans();
+      if (saving.value) return;
+      saving.value = true;
+      try {
+        await AppStore.deletePlan(planDeleteTarget.value.id);
+        planDeleteConfirm.value = false;
+        showToast('工艺路线已删除');
+        await loadPlans();
+      } catch (e) {
+        showToast('删除失败: ' + (e.message || '网络错误'), 'error');
+      } finally {
+        saving.value = false;
+      }
     }
     function viewPlanDetail(p) {
       planDetailData.value = p;
@@ -565,16 +665,486 @@ const app = createApp({
       }
     }
 
+    // ==================== 质量检测管理 ====================
+    const inspections = ref([]);
+    const inspSearch = ref('');
+    const inspModalVisible = ref(false);
+    const inspDeleteConfirm = ref(false);
+    const inspDeleteTarget = ref(null);
+    const inspIsEdit = ref(false);
+    const inspForm = reactive({
+      inspectionId: null, inspectionName: '', inspector: '',
+      inspectionDate: '', result: '合格', defectType: '', remark: '',
+      partId: '', procedureId: ''
+    });
+    const inspCurrentPage = ref(1);
+    const inspPageSize = 8;
+
+    const filteredInspections = computed(() => {
+      const kw = inspSearch.value.trim().toLowerCase();
+      if (!kw) return inspections.value;
+      return inspections.value.filter(i =>
+        (i.inspectionName || '').toLowerCase().includes(kw) ||
+        String(i.inspectionId).includes(kw) ||
+        (i.inspector || '').toLowerCase().includes(kw)
+      );
+    });
+    const pagedInspections = computed(() => {
+      const start = (inspCurrentPage.value - 1) * inspPageSize;
+      return filteredInspections.value.slice(start, start + inspPageSize);
+    });
+    const inspTotalPages = computed(() => Math.ceil(filteredInspections.value.length / inspPageSize) || 1);
+
+    async function loadInspections() { inspections.value = await AppStore.getInspections(); }
+    function openInspAdd() {
+      inspIsEdit.value = false;
+      Object.assign(inspForm, { inspectionId: null, inspectionName: '', inspector: '', inspectionDate: '', result: '合格', defectType: '', remark: '', partId: '', procedureId: '' });
+      inspModalVisible.value = true;
+    }
+    function openInspEdit(item) {
+      inspIsEdit.value = true;
+      Object.assign(inspForm, { ...item });
+      inspModalVisible.value = true;
+    }
+    async function saveInspection() {
+      if (!inspForm.inspectionName) { showToast('请输入检测名称', 'error'); return; }
+      if (saving.value) return;
+      saving.value = true;
+      try {
+        if (inspIsEdit.value) {
+          await AppStore.updateInspection({ ...inspForm });
+        } else {
+          await AppStore.addInspection({ ...inspForm });
+        }
+        inspModalVisible.value = false;
+        await loadInspections();
+        showToast(inspIsEdit.value ? '检测记录修改成功' : '检测记录创建成功');
+      } catch (e) {
+        showToast('操作失败: ' + (e.message || '网络错误'), 'error');
+      } finally {
+        saving.value = false;
+      }
+    }
+    function confirmDeleteInsp(item) { inspDeleteTarget.value = item; inspDeleteConfirm.value = true; }
+    async function doDeleteInsp() {
+      if (saving.value) return;
+      saving.value = true;
+      try {
+        await AppStore.deleteInspection(inspDeleteTarget.value.id);
+        inspDeleteConfirm.value = false;
+        showToast('检测记录已删除');
+        await loadInspections();
+      } catch (e) {
+        showToast('删除失败: ' + (e.message || '网络错误'), 'error');
+      } finally {
+        saving.value = false;
+      }
+    }
+
+    // ==================== 生产工单管理 ====================
+    const orders = ref([]);
+    const orderSearch = ref('');
+    const orderModalVisible = ref(false);
+    const orderDeleteConfirm = ref(false);
+    const orderDeleteTarget = ref(null);
+    const orderIsEdit = ref(false);
+    const orderForm = reactive({
+      orderId: null, orderName: '', quantity: '', status: '待生产',
+      priority: '普通', startDate: '', endDate: '', actualEndDate: '',
+      operator: '', planId: ''
+    });
+    const orderCurrentPage = ref(1);
+    const orderPageSize = 8;
+
+    const filteredOrders = computed(() => {
+      const kw = orderSearch.value.trim().toLowerCase();
+      if (!kw) return orders.value;
+      return orders.value.filter(o =>
+        (o.orderName || '').toLowerCase().includes(kw) ||
+        String(o.orderId).includes(kw) ||
+        (o.status || '').toLowerCase().includes(kw)
+      );
+    });
+    const pagedOrders = computed(() => {
+      const start = (orderCurrentPage.value - 1) * orderPageSize;
+      return filteredOrders.value.slice(start, start + orderPageSize);
+    });
+    const orderTotalPages = computed(() => Math.ceil(filteredOrders.value.length / orderPageSize) || 1);
+
+    async function loadOrders() { orders.value = await AppStore.getOrders(); }
+    function openOrderAdd() {
+      orderIsEdit.value = false;
+      Object.assign(orderForm, { orderId: null, orderName: '', quantity: '', status: '待生产', priority: '普通', startDate: '', endDate: '', actualEndDate: '', operator: '', planId: '' });
+      orderModalVisible.value = true;
+    }
+    function openOrderEdit(item) {
+      orderIsEdit.value = true;
+      Object.assign(orderForm, { ...item });
+      orderModalVisible.value = true;
+    }
+    async function saveOrder() {
+      if (!orderForm.orderName) { showToast('请输入工单名称', 'error'); return; }
+      if (saving.value) return;
+      saving.value = true;
+      try {
+        if (orderIsEdit.value) {
+          await AppStore.updateOrder({ ...orderForm });
+        } else {
+          await AppStore.addOrder({ ...orderForm });
+        }
+        orderModalVisible.value = false;
+        await loadOrders();
+        showToast(orderIsEdit.value ? '工单修改成功' : '工单创建成功');
+      } catch (e) {
+        showToast('操作失败: ' + (e.message || '网络错误'), 'error');
+      } finally {
+        saving.value = false;
+      }
+    }
+    function confirmDeleteOrder(item) { orderDeleteTarget.value = item; orderDeleteConfirm.value = true; }
+    async function doDeleteOrder() {
+      if (saving.value) return;
+      saving.value = true;
+      try {
+        await AppStore.deleteOrder(orderDeleteTarget.value.id);
+        orderDeleteConfirm.value = false;
+        showToast('工单已删除');
+        await loadOrders();
+      } catch (e) {
+        showToast('删除失败: ' + (e.message || '网络错误'), 'error');
+      } finally {
+        saving.value = false;
+      }
+    }
+    function getPlanName(id) {
+      const p = plans.value.find(pp => String(pp.id) === String(id));
+      return p ? p.WorkingPlanName : '';
+    }
+
+    // ==================== 设备维保管理 ====================
+    const maintenanceRecords = ref([]);
+    const mtSearch = ref('');
+    const mtModalVisible = ref(false);
+    const mtDeleteConfirm = ref(false);
+    const mtDeleteTarget = ref(null);
+    const mtIsEdit = ref(false);
+    const mtForm = reactive({
+      maintenanceId: null, maintenanceType: '日常保养', maintenanceDate: '',
+      nextMaintenanceDate: '', technician: '', cost: '', costUnit: '',
+      status: '待执行', equipmentId: ''
+    });
+    const mtCurrentPage = ref(1);
+    const mtPageSize = 8;
+
+    const filteredMaintenance = computed(() => {
+      const kw = mtSearch.value.trim().toLowerCase();
+      if (!kw) return maintenanceRecords.value;
+      return maintenanceRecords.value.filter(m =>
+        (m.maintenanceType || '').toLowerCase().includes(kw) ||
+        (m.technician || '').toLowerCase().includes(kw) ||
+        (m.status || '').toLowerCase().includes(kw)
+      );
+    });
+    const pagedMaintenance = computed(() => {
+      const start = (mtCurrentPage.value - 1) * mtPageSize;
+      return filteredMaintenance.value.slice(start, start + mtPageSize);
+    });
+    const mtTotalPages = computed(() => Math.ceil(filteredMaintenance.value.length / mtPageSize) || 1);
+
+    async function loadMaintenance() { maintenanceRecords.value = await AppStore.getMaintenanceRecords(); }
+    function openMtAdd() {
+      mtIsEdit.value = false;
+      Object.assign(mtForm, { maintenanceId: null, maintenanceType: '日常保养', maintenanceDate: '', nextMaintenanceDate: '', technician: '', cost: '', costUnit: '', status: '待执行', equipmentId: '' });
+      mtModalVisible.value = true;
+    }
+    function openMtEdit(item) {
+      mtIsEdit.value = true;
+      Object.assign(mtForm, { ...item });
+      mtModalVisible.value = true;
+    }
+    async function saveMaintenance() {
+      if (!mtForm.maintenanceType) { showToast('请选择维保类型', 'error'); return; }
+      if (saving.value) return;
+      saving.value = true;
+      try {
+        if (mtIsEdit.value) {
+          await AppStore.updateMaintenanceRecord({ ...mtForm });
+        } else {
+          await AppStore.addMaintenanceRecord({ ...mtForm });
+        }
+        mtModalVisible.value = false;
+        await loadMaintenance();
+        showToast(mtIsEdit.value ? '维保记录修改成功' : '维保记录创建成功');
+      } catch (e) {
+        showToast('操作失败: ' + (e.message || '网络错误'), 'error');
+      } finally {
+        saving.value = false;
+      }
+    }
+    function confirmDeleteMt(item) { mtDeleteTarget.value = item; mtDeleteConfirm.value = true; }
+    async function doDeleteMt() {
+      if (saving.value) return;
+      saving.value = true;
+      try {
+        await AppStore.deleteMaintenanceRecord(mtDeleteTarget.value.id);
+        mtDeleteConfirm.value = false;
+        showToast('维保记录已删除');
+        await loadMaintenance();
+      } catch (e) {
+        showToast('删除失败: ' + (e.message || '网络错误'), 'error');
+      } finally {
+        saving.value = false;
+      }
+    }
+
+    // ==================== 出入库管理 ====================
+    const stockRecords = ref([]);
+    const stockSearch = ref('');
+    const stockModalVisible = ref(false);
+    const stockDeleteConfirm = ref(false);
+    const stockDeleteTarget = ref(null);
+    const stockIsEdit = ref(false);
+    const stockForm = reactive({
+      stockRecordId: null, recordType: '入库', quantity: '',
+      recordDate: '', operator: '', remark: ''
+    });
+    const stockCurrentPage = ref(1);
+    const stockPageSize = 8;
+
+    const filteredStock = computed(() => {
+      const kw = stockSearch.value.trim().toLowerCase();
+      if (!kw) return stockRecords.value;
+      return stockRecords.value.filter(s =>
+        (s.recordType || '').toLowerCase().includes(kw) ||
+        (s.operator || '').toLowerCase().includes(kw) ||
+        (s.remark || '').toLowerCase().includes(kw)
+      );
+    });
+    const pagedStock = computed(() => {
+      const start = (stockCurrentPage.value - 1) * stockPageSize;
+      return filteredStock.value.slice(start, start + stockPageSize);
+    });
+    const stockTotalPages = computed(() => Math.ceil(filteredStock.value.length / stockPageSize) || 1);
+
+    async function loadStock() { stockRecords.value = await AppStore.getStockRecords(); }
+    function openStockAdd() {
+      stockIsEdit.value = false;
+      Object.assign(stockForm, { stockRecordId: null, recordType: '入库', quantity: '', recordDate: '', operator: '', remark: '' });
+      stockModalVisible.value = true;
+    }
+    function openStockEdit(item) {
+      stockIsEdit.value = true;
+      Object.assign(stockForm, { ...item });
+      stockModalVisible.value = true;
+    }
+    async function saveStock() {
+      if (!stockForm.recordType) { showToast('请选择记录类型', 'error'); return; }
+      if (!stockForm.quantity) { showToast('请输入数量', 'error'); return; }
+      if (saving.value) return;
+      saving.value = true;
+      try {
+        if (stockIsEdit.value) {
+          await AppStore.updateStockRecord({ ...stockForm });
+        } else {
+          await AppStore.addStockRecord({ ...stockForm });
+        }
+        stockModalVisible.value = false;
+        await loadStock();
+        showToast(stockIsEdit.value ? '出入库记录修改成功' : '出入库记录创建成功');
+      } catch (e) {
+        showToast('操作失败: ' + (e.message || '网络错误'), 'error');
+      } finally {
+        saving.value = false;
+      }
+    }
+    function confirmDeleteStock(item) { stockDeleteTarget.value = item; stockDeleteConfirm.value = true; }
+    async function doDeleteStock() {
+      if (saving.value) return;
+      saving.value = true;
+      try {
+        await AppStore.deleteStockRecord(stockDeleteTarget.value.id);
+        stockDeleteConfirm.value = false;
+        showToast('出入库记录已删除');
+        await loadStock();
+      } catch (e) {
+        showToast('删除失败: ' + (e.message || '网络错误'), 'error');
+      } finally {
+        saving.value = false;
+      }
+    }
+
     // ==================== 仪表盘统计 ====================
     const dashStats = computed(() => ({
       eqCount: equipments.value.length,
       partCount: parts.value.length,
       procCount: procedures.value.length,
-      planCount: plans.value.length
+      planCount: plans.value.length,
+      inspCount: inspections.value.length,
+      orderCount: orders.value.length,
+      mtCount: maintenanceRecords.value.length,
+      stockCount: stockRecords.value.length
     }));
+
+    // ==================== 基础配置数据管理 ====================
+    const configTab = ref('currency'); // currency | unit | region | materialType
+    const currencies = ref([]);
+    const units = ref([]);
+    const regions = ref([]);
+    const materialTypes = ref([]);
+    const cfgSearch = ref('');
+    const cfgModalVisible = ref(false);
+    const cfgDeleteConfirm = ref(false);
+    const cfgDeleteTarget = ref(null);
+    const cfgIsEdit = ref(false);
+    const cfgForm = reactive({ id: null, code: '', name: '', symbol: '', type: '', level: '', description: '' });
+
+    async function loadCurrencies() { currencies.value = await AppStore.getCurrencies(); }
+    async function loadUnits() { units.value = await AppStore.getUnits(); }
+    async function loadRegions() { regions.value = await AppStore.getRegions(); }
+    async function loadMaterialTypes() { materialTypes.value = await AppStore.getMaterialTypes(); }
+    async function loadBaseConfig() {
+      await Promise.all([loadCurrencies(), loadUnits(), loadRegions(), loadMaterialTypes()]);
+    }
+
+    const filteredConfigData = computed(() => {
+      const kw = cfgSearch.value.trim().toLowerCase();
+      let list = [];
+      if (configTab.value === 'currency') list = currencies.value;
+      else if (configTab.value === 'unit') list = units.value;
+      else if (configTab.value === 'region') list = regions.value;
+      else if (configTab.value === 'materialType') list = materialTypes.value;
+      if (!kw) return list;
+      return list.filter(item =>
+        (item.code || '').toLowerCase().includes(kw) ||
+        (item.name || '').toLowerCase().includes(kw)
+      );
+    });
+
+    function openCfgAdd() {
+      cfgIsEdit.value = false;
+      Object.assign(cfgForm, { id: null, code: '', name: '', symbol: '', type: '', level: '', description: '' });
+      cfgModalVisible.value = true;
+    }
+    function openCfgEdit(item) {
+      cfgIsEdit.value = true;
+      Object.assign(cfgForm, { ...item });
+      cfgModalVisible.value = true;
+    }
+    async function saveCfg() {
+      if (!cfgForm.code || !cfgForm.name) { showToast('请输入编码和名称', 'error'); return; }
+      if (saving.value) return;
+      saving.value = true;
+      try {
+        const tab = configTab.value;
+        if (cfgIsEdit.value) {
+          if (tab === 'currency') await AppStore.updateCurrency({ ...cfgForm });
+          else if (tab === 'unit') await AppStore.updateUnit({ ...cfgForm });
+          else if (tab === 'region') await AppStore.updateRegion({ ...cfgForm });
+          else if (tab === 'materialType') await AppStore.updateMaterialType({ ...cfgForm });
+        } else {
+          if (tab === 'currency') await AppStore.addCurrency({ ...cfgForm });
+          else if (tab === 'unit') await AppStore.addUnit({ ...cfgForm });
+          else if (tab === 'region') await AppStore.addRegion({ ...cfgForm });
+          else if (tab === 'materialType') await AppStore.addMaterialType({ ...cfgForm });
+        }
+        cfgModalVisible.value = false;
+        await loadBaseConfig();
+        showToast(cfgIsEdit.value ? '修改成功' : '创建成功');
+      } catch (e) {
+        showToast('操作失败: ' + (e.message || '网络错误'), 'error');
+      } finally {
+        saving.value = false;
+      }
+    }
+    function confirmDeleteCfg(item) { cfgDeleteTarget.value = item; cfgDeleteConfirm.value = true; }
+    async function doDeleteCfg() {
+      if (saving.value) return;
+      saving.value = true;
+      try {
+        const tab = configTab.value;
+        if (tab === 'currency') await AppStore.deleteCurrency(cfgDeleteTarget.value.id);
+        else if (tab === 'unit') await AppStore.deleteUnit(cfgDeleteTarget.value.id);
+        else if (tab === 'region') await AppStore.deleteRegion(cfgDeleteTarget.value.id);
+        else if (tab === 'materialType') await AppStore.deleteMaterialType(cfgDeleteTarget.value.id);
+        cfgDeleteConfirm.value = false;
+        await loadBaseConfig();
+        showToast('删除成功');
+      } catch (e) {
+        showToast('删除失败: ' + (e.message || '网络错误'), 'error');
+      } finally {
+        saving.value = false;
+      }
+    }
+
+    function getMaterialTypeName(id) {
+      if (!id) return '';
+      const t = materialTypes.value.find(m => m.id === id || String(m.id) === String(id));
+      return t ? t.name : '';
+    }
+
+    // ==================== 成本管理 ====================
+    const costItems = ref([]);
+    const costModalVisible = ref(false);
+    const costForm = reactive({ partId: '', materialCost: '', manufacturingCost: '', overheadCost: '', currencyId: '', remark: '' });
+    const costDetailVisible = ref(false);
+    const costDetailData = ref(null);
+
+    async function loadCostItems() { costItems.value = await AppStore.getCostItems(); }
+
+    function openCostAdd() {
+      Object.assign(costForm, { partId: '', materialCost: '', manufacturingCost: '', overheadCost: '', currencyId: '', remark: '' });
+      costModalVisible.value = true;
+    }
+    async function saveCostItem() {
+      if (!costForm.partId) { showToast('请选择零件', 'error'); return; }
+      if (saving.value) return;
+      saving.value = true;
+      try {
+        await AppStore.saveCostItem({ ...costForm });
+        costModalVisible.value = false;
+        await loadCostItems();
+        showToast('成本项保存成功');
+      } catch (e) {
+        showToast('操作失败: ' + (e.message || '网络错误'), 'error');
+      } finally {
+        saving.value = false;
+      }
+    }
+    async function autoCalculateCost(partId) {
+      if (saving.value) return;
+      saving.value = true;
+      try {
+        await AppStore.calculateCost(partId);
+        await loadCostItems();
+        showToast('成本自动计算完成');
+      } catch (e) {
+        showToast('计算失败: ' + (e.message || '网络错误'), 'error');
+      } finally {
+        saving.value = false;
+      }
+    }
+    function viewCostDetail(item) {
+      costDetailData.value = item;
+      costDetailVisible.value = true;
+    }
+    function getCurrencySymbol(currencyId) {
+      if (!currencyId) return '¥';
+      const c = currencies.value.find(cc => cc.id === currencyId || String(cc.id) === String(currencyId));
+      return c ? (c.symbol || c.code) : '¥';
+    }
+
+    // ==================== 元数据字典 ====================
+    const metadataTables = ref([]);
+    const metaExpandedTable = ref('');
+
+    async function loadMetadata() { metadataTables.value = await AppStore.getMetadata(); }
+    function toggleMetaTable(tableName) {
+      metaExpandedTable.value = metaExpandedTable.value === tableName ? '' : tableName;
+    }
 
     // 加载所有业务数据（登录后或初始化时调用）
     async function loadAllData() {
+      globalLoading.value = true;
       try {
         await Promise.all([
           loadEquipments(),
@@ -582,10 +1152,19 @@ const app = createApp({
           loadBomLinks(),
           loadProcedures(),
           loadPlans(),
-          loadCategories()
+          loadCategories(),
+          loadInspections(),
+          loadOrders(),
+          loadMaintenance(),
+          loadStock(),
+          loadBaseConfig(),
+          loadCostItems(),
+          loadMetadata()
         ]);
       } catch (e) {
         console.warn('数据加载失败:', e);
+      } finally {
+        globalLoading.value = false;
       }
     }
 
@@ -603,8 +1182,16 @@ const app = createApp({
       partSearch.value = '';
       procSearch.value = '';
       planSearch.value = '';
+      inspSearch.value = '';
+      orderSearch.value = '';
+      mtSearch.value = '';
+      stockSearch.value = '';
       eqCurrentPage.value = 1;
       partCurrentPage.value = 1;
+      inspCurrentPage.value = 1;
+      orderCurrentPage.value = 1;
+      mtCurrentPage.value = 1;
+      stockCurrentPage.value = 1;
       selectedCategory.value = '';
       partTab.value = 'list';
     });
@@ -621,7 +1208,8 @@ const app = createApp({
       isLoggedIn, currentUser, authPage,
       loginForm, registerForm, forgotForm,
       doLogin, doRegister, doFindUser, doResetPassword, doLogout, switchAuthPage,
-      activeModule, toasts, showToast,
+      activeModule, showToast,
+      globalLoading, saving, darkMode, toggleDarkMode,
       // 设备
       equipments, eqSearch, eqModalVisible, eqDeleteConfirm, eqDeleteTarget,
       eqIsEdit, eqForm, eqCurrentPage, eqPageSize, eqTotalPages,
@@ -651,8 +1239,38 @@ const app = createApp({
       planDetailVisible, planDetailData,
       loadPlans, openPlanAdd, openPlanEdit, savePlan, confirmDeletePlan, doDeletePlan,
       viewPlanDetail, getProcName, getProcDetail, toggleProcedureId,
+      // 质量检测
+      inspections, inspSearch, inspModalVisible, inspDeleteConfirm, inspDeleteTarget,
+      inspIsEdit, inspForm, inspCurrentPage, inspPageSize, inspTotalPages,
+      filteredInspections, pagedInspections,
+      loadInspections, openInspAdd, openInspEdit, saveInspection, confirmDeleteInsp, doDeleteInsp,
+      // 生产工单
+      orders, orderSearch, orderModalVisible, orderDeleteConfirm, orderDeleteTarget,
+      orderIsEdit, orderForm, orderCurrentPage, orderPageSize, orderTotalPages,
+      filteredOrders, pagedOrders,
+      loadOrders, openOrderAdd, openOrderEdit, saveOrder, confirmDeleteOrder, doDeleteOrder, getPlanName,
+      // 设备维保
+      maintenanceRecords, mtSearch, mtModalVisible, mtDeleteConfirm, mtDeleteTarget,
+      mtIsEdit, mtForm, mtCurrentPage, mtPageSize, mtTotalPages,
+      filteredMaintenance, pagedMaintenance,
+      loadMaintenance, openMtAdd, openMtEdit, saveMaintenance, confirmDeleteMt, doDeleteMt,
+      // 出入库
+      stockRecords, stockSearch, stockModalVisible, stockDeleteConfirm, stockDeleteTarget,
+      stockIsEdit, stockForm, stockCurrentPage, stockPageSize, stockTotalPages,
+      filteredStock, pagedStock,
+      loadStock, openStockAdd, openStockEdit, saveStock, confirmDeleteStock, doDeleteStock,
       // 仪表盘
       dashStats,
+      // 基础配置
+      configTab, currencies, units, regions, materialTypes,
+      cfgSearch, cfgModalVisible, cfgDeleteConfirm, cfgDeleteTarget,
+      cfgIsEdit, cfgForm, filteredConfigData,
+      openCfgAdd, openCfgEdit, saveCfg, confirmDeleteCfg, doDeleteCfg, getMaterialTypeName,
+      // 成本管理
+      costItems, costModalVisible, costForm, costDetailVisible, costDetailData,
+      loadCostItems, openCostAdd, saveCostItem, autoCalculateCost, viewCostDetail, getCurrencySymbol,
+      // 元数据
+      metadataTables, metaExpandedTable, loadMetadata, toggleMetaTable,
     };
   }
 });

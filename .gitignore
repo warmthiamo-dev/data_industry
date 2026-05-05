@@ -1,0 +1,19 @@
+# Maven 编译目录
+target/
+*.class
+
+# IDEA 配置
+.idea/
+*.iml
+*.iws
+*.ipr
+
+# 系统文件
+.DS_Store
+Thumbs.db
+$RECYCLE.BIN/
+
+# 临时文件
+*.log
+*.tmp
+*.bak

@@ -1,6 +1,7 @@
 package com.industrial.miniapp.common;
 
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -41,11 +42,23 @@ public class GlobalExceptionHandler {
         return ResponseEntity.badRequest().body(R.fail(e.getMessage()));
     }
 
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<R<Void>> handleDataIntegrity(DataIntegrityViolationException e) {
+        String msg = e.getMostSpecificCause().getMessage();
+        log.warn("数据完整性约束冲突: {}", msg);
+        if (msg != null && msg.contains("Duplicate")) {
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body(R.fail(409, "数据已存在（编码重复），请修改后重试"));
+        }
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(R.fail(409, "数据完整性约束冲突: " + msg));
+    }
+
     @ExceptionHandler(RuntimeException.class)
     public ResponseEntity<R<Void>> handleRuntime(RuntimeException e) {
         log.error("运行时错误: {}", e.getMessage(), e);
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(R.fail(500, "服务器内部错误: " + e.getMessage()));
+                .body(R.fail(500, "服务器内部错误，请联系管理员"));
     }
 
     @ExceptionHandler(Exception.class)

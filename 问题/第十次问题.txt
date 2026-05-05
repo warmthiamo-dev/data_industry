@@ -1,1 +1,0 @@
-在当前的物料与BOM模块，物料分类没有对应数据实体，因此我重新设计一个数据实体，命名为Classfiy_part，数据实体相关属性内容在Classfiy_part.yaml，文件路径在"C:\Users\15223\Desktop\App\Classfiy_part.yaml" 。同时在新增物料页面中有一个选择分类，我也设计一个关系实体，命名为Classfiy_Part_relation，文件路径在："C:\Users\15223\Desktop\App\Classfiy_Part_relation.yaml" 。请你将这个任务实现

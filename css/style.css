@@ -137,6 +137,11 @@ ul, ol {
   align-items: center;
   justify-content: center;
   font-size: 16px;
+  flex-shrink: 0;
+}
+
+.nav-item .nav-icon svg {
+  stroke: currentColor;
 }
 
 .nav-item .nav-text {
@@ -671,6 +676,22 @@ textarea.form-control {
   font-size: 22px;
 }
 
+.stat-icon svg {
+  stroke: currentColor;
+}
+
+.stat-icon[style*='background'] svg,
+.stat-icon[style] svg {
+  stroke: white;
+}
+
+.btn.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 10px;
+}
+
 .stat-icon.blue {
   background: #e6f7ff;
   color: #1890ff;
@@ -886,7 +907,7 @@ textarea.form-control {
 /* ========== 通知/提示 ========== */
 .toast-container {
   position: fixed;
-  top: 20px;
+  top: 70px;
   right: 20px;
   z-index: 2000;
   display: flex;
@@ -1171,6 +1192,13 @@ textarea.form-control {
 .quick-action-item .qa-icon {
   font-size: 28px;
   margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.quick-action-item .qa-icon svg {
+  stroke: currentColor;
 }
 
 .quick-action-item .qa-text {
@@ -1306,4 +1334,180 @@ textarea.form-control {
 .user-info {
   font-size: 13px;
   color: #606266;
+}
+
+/* ========== Loading 遮罩 ========== */
+.loading-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 255, 255, 0.8);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  border-radius: var(--radius);
+}
+
+.loading-spinner {
+  width: 40px;
+  height: 40px;
+  border: 4px solid var(--border-light);
+  border-top-color: var(--primary);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.loading-text {
+  margin-top: 12px;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+/* ========== 按钮禁用态 ========== */
+.btn:disabled,
+.btn[disabled] {
+  opacity: 0.6;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* ========== 暗色模式 ========== */
+html.dark {
+  --primary: #409eff;
+  --primary-dark: #337ecc;
+  --primary-light: #18222c;
+  --text-primary: #e5eaf3;
+  --text-regular: #cfd3dc;
+  --text-secondary: #a3a6ad;
+  --text-placeholder: #8d9095;
+  --border-color: #4c4d4f;
+  --border-light: #414243;
+  --bg-color: #141414;
+  --bg-white: #1d1e1f;
+  --sidebar-bg: #0a0a0a;
+  --shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
+  --shadow-light: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+html.dark body {
+  background: var(--bg-color);
+  color: var(--text-primary);
+}
+
+html.dark .auth-card {
+  background: var(--bg-white);
+  box-shadow: var(--shadow);
+}
+
+html.dark .card {
+  background: var(--bg-white);
+  border-color: var(--border-color);
+}
+
+html.dark .header {
+  background: var(--bg-white);
+  border-bottom-color: var(--border-color);
+}
+
+html.dark .data-table th {
+  background: #262727;
+  color: var(--text-regular);
+}
+
+html.dark .data-table td {
+  border-bottom-color: var(--border-color);
+}
+
+html.dark .data-table tr:hover td {
+  background: #262727;
+}
+
+html.dark .form-control,
+html.dark input,
+html.dark select,
+html.dark textarea {
+  background: #262727;
+  border-color: var(--border-color);
+  color: var(--text-primary);
+}
+
+html.dark .modal {
+  background: var(--bg-white);
+}
+
+html.dark .modal-header {
+  border-bottom-color: var(--border-color);
+}
+
+html.dark .modal-footer {
+  border-top-color: var(--border-color);
+}
+
+html.dark .modal-overlay {
+  background: rgba(0, 0, 0, 0.7);
+}
+
+html.dark .loading-overlay {
+  background: rgba(20, 20, 20, 0.8);
+}
+
+html.dark .stat-card {
+  background: var(--bg-white);
+}
+
+html.dark .sidebar {
+  background: var(--sidebar-bg);
+}
+
+html.dark .security-question {
+  background: #262727;
+  border-color: var(--border-color);
+  color: var(--text-primary);
+}
+
+html.dark .category-item {
+  color: var(--text-primary);
+}
+
+html.dark .category-item:hover,
+html.dark .category-item.active {
+  background: var(--primary-light);
+}
+
+html.dark .search-input input {
+  background: #262727;
+  border-color: var(--border-color);
+  color: var(--text-primary);
+}
+
+html.dark .toast {
+  background: var(--bg-white);
+  color: var(--text-primary);
+  box-shadow: var(--shadow);
+}
+
+html.dark .btn {
+  color: var(--text-primary);
+}
+
+html.dark .btn-outline {
+  border-color: var(--border-color);
+  color: var(--text-regular);
+}
+
+html.dark .user-info {
+  color: var(--text-regular);
+}
+
+html.dark .dashboard-welcome {
+  background: linear-gradient(135deg, #1a1a2e, #16213e);
+}
+
+html.dark .quick-action-item {
+  background: var(--bg-white);
 }

@@ -24,7 +24,7 @@
           <label>密码</label>
           <input type="password" v-model="loginForm.password" placeholder="请输入密码" @keyup.enter="doLogin" />
         </div>
-        <button class="btn btn-primary btn-block" @click="doLogin">登 录</button>
+        <button class="btn btn-primary btn-block" :disabled="saving" @click="doLogin">{{ saving ? '登录中…' : '登 录' }}</button>
         <div class="auth-links">
           <a @click="switchAuthPage('register')">注册账号</a>
           <a @click="switchAuthPage('forgot')">忘记密码？</a>
@@ -53,7 +53,7 @@
           <label>安全问题答案</label>
           <input v-model="registerForm.securityA" placeholder="请输入答案" />
         </div>
-        <button class="btn btn-primary btn-block" @click="doRegister">注 册</button>
+        <button class="btn btn-primary btn-block" :disabled="saving" @click="doRegister">{{ saving ? '注册中…' : '注 册' }}</button>
         <div class="auth-links">
           <a @click="switchAuthPage('login')">已有账号？去登录</a>
         </div>
@@ -81,7 +81,7 @@
             <label>新密码 <small>（至少6个字符）</small></label>
             <input type="password" v-model="forgotForm.newPassword" placeholder="请输入新密码" />
           </div>
-          <button class="btn btn-primary btn-block" @click="doResetPassword">重置密码</button>
+          <button class="btn btn-primary btn-block" :disabled="saving" @click="doResetPassword">重置密码</button>
         </template>
         <div class="auth-links">
           <a @click="switchAuthPage('login')">返回登录</a>
@@ -95,34 +95,63 @@
     <!-- ==================== 侧边导航 ==================== -->
     <aside class="sidebar">
       <div class="sidebar-header">
-        <div class="logo">⚙</div>
+        <div class="logo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="22" height="22"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07M8.46 8.46a5 5 0 0 0 0 7.07"/></svg>
+        </div>
         <span class="app-title">工业管理系统</span>
       </div>
       <nav class="sidebar-nav">
-        <div class="nav-group-title">概览</div>
         <div class="nav-item" :class="{ active: activeModule === 'dashboard' }" @click="activeModule = 'dashboard'">
-          <span class="nav-icon">📊</span>
+          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span>
           <span class="nav-text">工作台</span>
         </div>
 
         <div class="nav-group-title">生产管理</div>
         <div class="nav-item" :class="{ active: activeModule === 'equipment' }" @click="activeModule = 'equipment'">
-          <span class="nav-icon">🔧</span>
+          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span>
           <span class="nav-text">设备管理</span>
         </div>
         <div class="nav-item" :class="{ active: activeModule === 'part' }" @click="activeModule = 'part'">
-          <span class="nav-icon">📦</span>
+          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg></span>
           <span class="nav-text">物料与BOM</span>
         </div>
-
-        <div class="nav-group-title">工艺管理</div>
         <div class="nav-item" :class="{ active: activeModule === 'procedure' }" @click="activeModule = 'procedure'">
-          <span class="nav-icon">⚡</span>
+          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span>
           <span class="nav-text">工序管理</span>
         </div>
         <div class="nav-item" :class="{ active: activeModule === 'plan' }" @click="activeModule = 'plan'">
-          <span class="nav-icon">🛤️</span>
+          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7"/><line x1="6" y1="9" x2="6" y2="21"/></svg></span>
           <span class="nav-text">工艺路线</span>
+        </div>
+        <div class="nav-item" :class="{ active: activeModule === 'order' }" @click="activeModule = 'order'">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg></span>
+          <span class="nav-text">生产工单</span>
+        </div>
+        <div class="nav-item" :class="{ active: activeModule === 'stock' }" @click="activeModule = 'stock'">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><line x1="16.5" y1="9.4" x2="7.5" y2="4.21"/><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg></span>
+          <span class="nav-text">出入库管理</span>
+        </div>
+
+        <div class="nav-group-title">质量与配置</div>
+        <div class="nav-item" :class="{ active: activeModule === 'inspection' }" @click="activeModule = 'inspection'">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg></span>
+          <span class="nav-text">质量检测</span>
+        </div>
+        <div class="nav-item" :class="{ active: activeModule === 'maintenance' }" @click="activeModule = 'maintenance'">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg></span>
+          <span class="nav-text">设备维保</span>
+        </div>
+        <div class="nav-item" :class="{ active: activeModule === 'baseConfig' }" @click="activeModule = 'baseConfig'">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg></span>
+          <span class="nav-text">基础配置</span>
+        </div>
+        <div class="nav-item" :class="{ active: activeModule === 'cost' }" @click="activeModule = 'cost'">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span>
+          <span class="nav-text">成本分析</span>
+        </div>
+        <div class="nav-item" :class="{ active: activeModule === 'metadata' }" @click="activeModule = 'metadata'">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg></span>
+          <span class="nav-text">数据地图</span>
         </div>
       </nav>
     </aside>
@@ -138,112 +167,142 @@
             <template v-if="activeModule === 'part'">物料与BOM管理</template>
             <template v-if="activeModule === 'procedure'">工序管理</template>
             <template v-if="activeModule === 'plan'">工艺路线管理</template>
+            <template v-if="activeModule === 'inspection'">质量检测管理</template>
+            <template v-if="activeModule === 'order'">生产工单管理</template>
+            <template v-if="activeModule === 'maintenance'">设备维保管理</template>
+            <template v-if="activeModule === 'stock'">出入库管理</template>
+            <template v-if="activeModule === 'baseConfig'">基础配置数据管理</template>
+            <template v-if="activeModule === 'cost'">零件成本分析</template>
+            <template v-if="activeModule === 'metadata'">数据地图（元数据字典）</template>
           </h2>
         </div>
         <div class="header-right">
-          <span class="user-info">👤 {{ currentUser?.username }}</span>
-          <button class="btn btn-sm btn-outline" @click="doLogout" style="margin-left:12px">退出登录</button>
+          <button class="btn btn-sm btn-outline icon-btn" @click="toggleDarkMode" :title="darkMode ? '切换浅色模式' : '切换暗色模式'">
+            <svg v-if="darkMode" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+            <svg v-else viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </button>
+          <span class="user-info">{{ currentUser?.username }}</span>
+          <button class="btn btn-sm btn-outline" @click="doLogout">退出登录</button>
         </div>
       </header>
 
       <!-- 内容区域 -->
       <div class="content-area">
 
+        <!-- 全局 Loading 遮罩 -->
+        <div class="loading-overlay" v-if="globalLoading">
+          <div class="loading-spinner"></div>
+          <div class="loading-text">数据加载中…</div>
+        </div>
+
         <!-- ==================== 仪表盘 ==================== -->
         <template v-if="activeModule === 'dashboard'">
           <div class="dashboard-welcome">
-            <h2>👋 欢迎使用工业管理系统</h2>
+            <h2>欢迎使用工业管理系统</h2>
             <p>数字化管理生产设备、物料、工序与工艺路线，提升企业生产效率</p>
             <div class="quick-actions">
               <div class="quick-action-item" @click="activeModule = 'equipment'">
-                <div class="qa-icon">🔧</div>
+                <div class="qa-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" width="28" height="28"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></div>
                 <div class="qa-text">设备管理</div>
               </div>
               <div class="quick-action-item" @click="activeModule = 'part'">
-                <div class="qa-icon">📦</div>
+                <div class="qa-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" width="28" height="28"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg></div>
                 <div class="qa-text">物料管理</div>
               </div>
               <div class="quick-action-item" @click="activeModule = 'procedure'">
-                <div class="qa-icon">⚡</div>
+                <div class="qa-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" width="28" height="28"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>
                 <div class="qa-text">工序管理</div>
               </div>
               <div class="quick-action-item" @click="activeModule = 'plan'">
-                <div class="qa-icon">🛤️</div>
+                <div class="qa-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" width="28" height="28"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7"/><line x1="6" y1="9" x2="6" y2="21"/></svg></div>
                 <div class="qa-text">工艺路线</div>
+              </div>
+              <div class="quick-action-item" @click="activeModule = 'inspection'">
+                <div class="qa-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" width="28" height="28"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg></div>
+                <div class="qa-text">质量检测</div>
+              </div>
+              <div class="quick-action-item" @click="activeModule = 'order'">
+                <div class="qa-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" width="28" height="28"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div>
+                <div class="qa-text">生产工单</div>
+              </div>
+              <div class="quick-action-item" @click="activeModule = 'maintenance'">
+                <div class="qa-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" width="28" height="28"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg></div>
+                <div class="qa-text">设备维保</div>
+              </div>
+              <div class="quick-action-item" @click="activeModule = 'stock'">
+                <div class="qa-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" width="28" height="28"><line x1="16.5" y1="9.4" x2="7.5" y2="4.21"/><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg></div>
+                <div class="qa-text">出入库</div>
+              </div>
+              <div class="quick-action-item" @click="activeModule = 'baseConfig'">
+                <div class="qa-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" width="28" height="28"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg></div>
+                <div class="qa-text">基础配置</div>
+              </div>
+              <div class="quick-action-item" @click="activeModule = 'cost'">
+                <div class="qa-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" width="28" height="28"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+                <div class="qa-text">成本分析</div>
+              </div>
+              <div class="quick-action-item" @click="activeModule = 'metadata'">
+                <div class="qa-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" width="28" height="28"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg></div>
+                <div class="qa-text">数据地图</div>
               </div>
             </div>
           </div>
 
           <div class="stats-row">
             <div class="stat-card">
-              <div class="stat-icon blue">🔧</div>
+              <div class="stat-icon blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="22" height="22"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></div>
               <div class="stat-info">
                 <div class="stat-value">{{ dashStats.eqCount }}</div>
                 <div class="stat-label">设备总数</div>
               </div>
             </div>
             <div class="stat-card">
-              <div class="stat-icon green">📦</div>
+              <div class="stat-icon green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="22" height="22"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg></div>
               <div class="stat-info">
                 <div class="stat-value">{{ dashStats.partCount }}</div>
                 <div class="stat-label">物料总数</div>
               </div>
             </div>
             <div class="stat-card">
-              <div class="stat-icon orange">⚡</div>
+              <div class="stat-icon orange"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="22" height="22"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>
               <div class="stat-info">
                 <div class="stat-value">{{ dashStats.procCount }}</div>
                 <div class="stat-label">工序总数</div>
               </div>
             </div>
             <div class="stat-card">
-              <div class="stat-icon purple">🛤️</div>
+              <div class="stat-icon purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="22" height="22"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7"/><line x1="6" y1="9" x2="6" y2="21"/></svg></div>
               <div class="stat-info">
                 <div class="stat-value">{{ dashStats.planCount }}</div>
                 <div class="stat-label">工艺路线</div>
               </div>
             </div>
-          </div>
-
-          <!-- 工艺流程预览 -->
-          <div class="card">
-            <div class="card-header">
-              <h3 class="card-title">行星减速器核心零件 — 生产工艺流程</h3>
+            <div class="stat-card">
+              <div class="stat-icon" style="background:linear-gradient(135deg,#eb2f96,#c41d7f)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="22" height="22"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg></div>
+              <div class="stat-info">
+                <div class="stat-value">{{ dashStats.inspCount }}</div>
+                <div class="stat-label">检测记录</div>
+              </div>
             </div>
-            <div class="flow-chart">
-              <div class="flow-step">
-                <div class="flow-step-box">
-                  <div class="step-num">工序1</div>
-                  <div class="step-name">毛坯制造</div>
-                </div>
+            <div class="stat-card">
+              <div class="stat-icon" style="background:linear-gradient(135deg,#faad14,#d48806)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="22" height="22"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div>
+              <div class="stat-info">
+                <div class="stat-value">{{ dashStats.orderCount }}</div>
+                <div class="stat-label">生产工单</div>
               </div>
-              <div class="flow-arrow">→</div>
-              <div class="flow-step">
-                <div class="flow-step-box" style="background: linear-gradient(135deg, #13c2c2, #006d75);">
-                  <div class="step-num">工序2</div>
-                  <div class="step-name">粗加工</div>
-                </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon" style="background:linear-gradient(135deg,#13c2c2,#006d75)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="22" height="22"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg></div>
+              <div class="stat-info">
+                <div class="stat-value">{{ dashStats.mtCount }}</div>
+                <div class="stat-label">维保记录</div>
               </div>
-              <div class="flow-arrow">→</div>
-              <div class="flow-step">
-                <div class="flow-step-box" style="background: linear-gradient(135deg, #722ed1, #531dab);">
-                  <div class="step-num">工序3</div>
-                  <div class="step-name">精加工</div>
-                </div>
-              </div>
-              <div class="flow-arrow">→</div>
-              <div class="flow-step">
-                <div class="flow-step-box" style="background: linear-gradient(135deg, #fa8c16, #d46b08);">
-                  <div class="step-num">工序4</div>
-                  <div class="step-name">检测</div>
-                </div>
-              </div>
-              <div class="flow-arrow">→</div>
-              <div class="flow-step">
-                <div class="flow-step-box" style="background: linear-gradient(135deg, #52c41a, #389e0d);">
-                  <div class="step-num">工序5</div>
-                  <div class="step-name">入库</div>
-                </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon" style="background:linear-gradient(135deg,#722ed1,#531dab)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="22" height="22"><line x1="16.5" y1="9.4" x2="7.5" y2="4.21"/><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg></div>
+              <div class="stat-info">
+                <div class="stat-value">{{ dashStats.stockCount }}</div>
+                <div class="stat-label">出入库记录</div>
               </div>
             </div>
           </div>
@@ -386,7 +445,7 @@
             </div>
             <div class="modal-footer">
               <button class="btn" @click="eqModalVisible = false">取 消</button>
-              <button class="btn btn-primary" @click="saveEquipment">确 定</button>
+              <button class="btn btn-primary" :disabled="saving" @click="saveEquipment">{{ saving ? '保存中…' : '确 定' }}</button>
             </div>
           </div>
         </div>
@@ -406,7 +465,7 @@
             </div>
             <div class="modal-footer">
               <button class="btn" @click="eqDeleteConfirm = false">取 消</button>
-              <button class="btn btn-danger" @click="doDeleteEq">确认删除</button>
+              <button class="btn btn-danger" :disabled="saving" @click="doDeleteEq">确认删除</button>
             </div>
           </div>
         </div>
@@ -544,6 +603,7 @@
                       <th>关系ID</th>
                       <th>父件</th>
                       <th>子件</th>
+                      <th>用量</th>
                       <th>版本</th>
                       <th>操作</th>
                     </tr>
@@ -553,13 +613,14 @@
                       <td>{{ b.id }}</td>
                       <td><span class="tag tag-blue">{{ getPartName(b.parent_part_id) }}</span> ({{ b.parent_part_id }})</td>
                       <td><span class="tag tag-green">{{ getPartName(b.child_part_id) }}</span> ({{ b.child_part_id }})</td>
+                      <td>{{ b.quantity || 1 }}</td>
                       <td><span class="version-badge">v{{ b.version }}</span></td>
                       <td>
                         <button class="btn btn-text btn-small" style="color: #ff4d4f;" @click="confirmDeleteBom(b)">🗑️ 删除</button>
                       </td>
                     </tr>
                     <tr v-if="bomLinks.length === 0">
-                      <td colspan="5">
+                      <td colspan="6">
                         <div class="empty-state">
                           <div class="empty-icon">🔗</div>
                           <div class="empty-text">暂无BOM关系</div>
@@ -619,19 +680,28 @@
                   </select>
                 </div>
               </div>
-              <div class="form-group">
-                <label class="form-label">物料分类</label>
-                <select class="form-control" v-model="partForm.categoryId">
-                  <option value="">请选择分类</option>
-                  <option v-for="fc in flatCategoryList" :key="fc.id" :value="fc.id">
-                    {{ fc.path }}
-                  </option>
-                </select>
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">物料类型</label>
+                  <select class="form-control" v-model="partForm.materialTypeId">
+                    <option value="">请选择物料类型</option>
+                    <option v-for="mt in materialTypes" :key="mt.id" :value="mt.id">{{ mt.name }} ({{ mt.code }})</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">物料分类</label>
+                  <select class="form-control" v-model="partForm.categoryId">
+                    <option value="">请选择分类</option>
+                    <option v-for="fc in flatCategoryList" :key="fc.id" :value="fc.id">
+                      {{ fc.path }}
+                    </option>
+                  </select>
+                </div>
               </div>
             </div>
             <div class="modal-footer">
               <button class="btn" @click="partModalVisible = false">取 消</button>
-              <button class="btn btn-primary" @click="savePart">确 定</button>
+              <button class="btn btn-primary" :disabled="saving" @click="savePart">{{ saving ? '保存中…' : '确 定' }}</button>
             </div>
           </div>
         </div>
@@ -649,7 +719,7 @@
             </div>
             <div class="modal-footer">
               <button class="btn" @click="partDeleteConfirm = false">取 消</button>
-              <button class="btn btn-danger" @click="doDeletePart">确认删除</button>
+              <button class="btn btn-danger" :disabled="saving" @click="doDeletePart">确认删除</button>
             </div>
           </div>
         </div>
@@ -677,7 +747,7 @@
             </div>
             <div class="modal-footer">
               <button class="btn" @click="catModalVisible = false">取 消</button>
-              <button class="btn btn-primary" @click="saveCat">确 定</button>
+              <button class="btn btn-primary" :disabled="saving" @click="saveCat">{{ saving ? '保存中…' : '确 定' }}</button>
             </div>
           </div>
         </div>
@@ -695,7 +765,7 @@
             </div>
             <div class="modal-footer">
               <button class="btn" @click="catDeleteConfirm = false">取 消</button>
-              <button class="btn btn-danger" @click="doDeleteCat">确认删除</button>
+              <button class="btn btn-danger" :disabled="saving" @click="doDeleteCat">确认删除</button>
             </div>
           </div>
         </div>
@@ -723,13 +793,17 @@
                 </select>
               </div>
               <div class="form-group">
+                <label class="form-label">用量 <span class="required">*</span></label>
+                <input class="form-control" type="number" step="1" min="1" v-model.number="bomForm.quantity" placeholder="如 1">
+              </div>
+              <div class="form-group">
                 <label class="form-label">版本</label>
                 <input class="form-control" type="number" step="0.1" v-model.number="bomForm.version" placeholder="如 1.0">
               </div>
             </div>
             <div class="modal-footer">
               <button class="btn" @click="bomModalVisible = false">取 消</button>
-              <button class="btn btn-primary" @click="saveBomLink">确 定</button>
+              <button class="btn btn-primary" :disabled="saving" @click="saveBomLink">{{ saving ? '保存中…' : '确 定' }}</button>
             </div>
           </div>
         </div>
@@ -754,9 +828,21 @@
                       <div class="tree-node-item">
                         <span class="tree-node-icon">🔩</span>
                         <span>{{ child.childName }}</span>
-                        <span class="tag tag-green" style="margin-left: 8px;">{{ child.childSpec }}</span>
-                        <span class="version-badge" style="margin-left: 8px;">v{{ child.childVersion }}</span>
+                        <span class="tag tag-blue" style="margin-left: 8px;">×{{ child.quantity }}</span>
+                        <span class="tag tag-green" style="margin-left: 4px;">{{ child.childSpec }}</span>
+                        <span class="version-badge" style="margin-left: 4px;">v{{ child.childVersion }}</span>
                       </div>
+                      <!-- 多级BOM展示 -->
+                      <template v-if="getBomChildren(child.child_part_id).length > 0">
+                        <div class="tree-node" v-for="gc in getBomChildren(child.child_part_id)" :key="gc.id" style="margin-left: 20px;">
+                          <div class="tree-node-item" style="border-left: 2px solid #d9d9d9; padding-left: 12px;">
+                            <span class="tree-node-icon">🔗</span>
+                            <span>{{ gc.childName }}</span>
+                            <span class="tag tag-blue" style="margin-left: 8px;">×{{ gc.quantity }}</span>
+                            <span class="tag tag-green" style="margin-left: 4px;">{{ gc.childSpec }}</span>
+                          </div>
+                        </div>
+                      </template>
                     </div>
                   </template>
                   <div v-else style="margin-left: 28px; padding: 12px; color: #909399; font-size: 13px;">
@@ -784,39 +870,13 @@
             </div>
             <div class="modal-footer">
               <button class="btn" @click="bomDeleteConfirm = false">取 消</button>
-              <button class="btn btn-danger" @click="doDeleteBom">确认删除</button>
+              <button class="btn btn-danger" :disabled="saving" @click="doDeleteBom">确认删除</button>
             </div>
           </div>
         </div>
 
         <!-- ==================== 工序管理 ==================== -->
         <template v-if="activeModule === 'procedure'">
-          <!-- 工艺流程图 -->
-          <div class="card">
-            <div class="card-header">
-              <h3 class="card-title">行星减速器核心零件 — 生产工艺流程</h3>
-            </div>
-            <div class="flow-chart">
-              <template v-for="(proc, index) in procedures" :key="proc.id">
-                <div class="flow-step">
-                  <div class="flow-step-box" :style="{
-                    background: [
-                      'linear-gradient(135deg, #1890ff, #096dd9)',
-                      'linear-gradient(135deg, #13c2c2, #006d75)',
-                      'linear-gradient(135deg, #722ed1, #531dab)',
-                      'linear-gradient(135deg, #fa8c16, #d46b08)',
-                      'linear-gradient(135deg, #52c41a, #389e0d)'
-                    ][index % 5]
-                  }">
-                    <div class="step-num">{{ proc.processStep }}</div>
-                    <div class="step-name">{{ proc.ProcessName }}</div>
-                  </div>
-                </div>
-                <div class="flow-arrow" v-if="index < procedures.length - 1">→</div>
-              </template>
-            </div>
-          </div>
-
           <!-- 工序列表 -->
           <div class="card">
             <div class="card-header">
@@ -937,7 +997,7 @@
             </div>
             <div class="modal-footer">
               <button class="btn" @click="procModalVisible = false">取 消</button>
-              <button class="btn btn-primary" @click="saveProcedure">确 定</button>
+              <button class="btn btn-primary" :disabled="saving" @click="saveProcedure">{{ saving ? '保存中…' : '确 定' }}</button>
             </div>
           </div>
         </div>
@@ -955,7 +1015,7 @@
             </div>
             <div class="modal-footer">
               <button class="btn" @click="procDeleteConfirm = false">取 消</button>
-              <button class="btn btn-danger" @click="doDeleteProc">确认删除</button>
+              <button class="btn btn-danger" :disabled="saving" @click="doDeleteProc">确认删除</button>
             </div>
           </div>
         </div>
@@ -1081,7 +1141,7 @@
             </div>
             <div class="modal-footer">
               <button class="btn" @click="planModalVisible = false">取 消</button>
-              <button class="btn btn-primary" @click="savePlan">确 定</button>
+              <button class="btn btn-primary" :disabled="saving" @click="savePlan">{{ saving ? '保存中…' : '确 定' }}</button>
             </div>
           </div>
         </div>
@@ -1188,29 +1248,972 @@
             </div>
             <div class="modal-footer">
               <button class="btn" @click="planDeleteConfirm = false">取 消</button>
-              <button class="btn btn-danger" @click="doDeletePlan">确认删除</button>
+              <button class="btn btn-danger" :disabled="saving" @click="doDeletePlan">确认删除</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== 质量检测管理 ==================== -->
+        <template v-if="activeModule === 'inspection'">
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">质量检测记录</h3>
+              <div class="card-actions">
+                <button class="btn btn-primary" :disabled="saving" @click="openInspAdd">＋ 新增检测</button>
+              </div>
+            </div>
+            <div class="search-bar">
+              <div class="search-input">
+                <span class="search-icon">🔍</span>
+                <input v-model="inspSearch" placeholder="搜索检测名称、编号、检测员…" />
+              </div>
+            </div>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>检测编号</th>
+                  <th>检测名称</th>
+                  <th>检测员</th>
+                  <th>检测日期</th>
+                  <th>结果</th>
+                  <th>缺陷类型</th>
+                  <th>关联物料</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="item in pagedInspections" :key="item.id">
+                  <td>{{ item.inspectionId }}</td>
+                  <td>{{ item.inspectionName }}</td>
+                  <td>{{ item.inspector }}</td>
+                  <td>{{ item.inspectionDate ? item.inspectionDate.substring(0,10) : '' }}</td>
+                  <td><span class="tag" :class="item.result === '合格' ? 'tag-green' : 'tag-red'">{{ item.result }}</span></td>
+                  <td>{{ item.defectType || '—' }}</td>
+                  <td>{{ item.partId ? getPartName(item.partId) : '—' }}</td>
+                  <td>
+                    <button class="btn btn-sm btn-outline" @click="openInspEdit(item)">编辑</button>
+                    <button class="btn btn-sm btn-danger" @click="confirmDeleteInsp(item)">删除</button>
+                  </td>
+                </tr>
+                <tr v-if="filteredInspections.length === 0"><td colspan="8" class="empty-row">暂无检测记录</td></tr>
+              </tbody>
+            </table>
+            <div class="pagination" v-if="inspTotalPages > 1">
+              <button class="btn btn-sm" :disabled="inspCurrentPage <= 1" @click="inspCurrentPage--">上一页</button>
+              <span class="page-info">{{ inspCurrentPage }} / {{ inspTotalPages }}</span>
+              <button class="btn btn-sm" :disabled="inspCurrentPage >= inspTotalPages" @click="inspCurrentPage++">下一页</button>
+            </div>
+          </div>
+        </template>
+
+        <!-- 检测 新增/编辑 弹窗 -->
+        <div class="modal-overlay" v-if="inspModalVisible" @click.self="inspModalVisible = false">
+          <div class="modal">
+            <div class="modal-header">
+              <h3 class="modal-title">{{ inspIsEdit ? '编辑检测记录' : '新增检测记录' }}</h3>
+              <button class="modal-close" @click="inspModalVisible = false">✕</button>
+            </div>
+            <div class="modal-body">
+              <div class="form-row">
+                <div class="form-group">
+                  <label>检测名称 <span class="required">*</span></label>
+                  <input v-model="inspForm.inspectionName" placeholder="请输入检测名称" />
+                </div>
+                <div class="form-group">
+                  <label>检测员</label>
+                  <input v-model="inspForm.inspector" placeholder="请输入检测员" />
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>检测日期</label>
+                  <input type="date" v-model="inspForm.inspectionDate" />
+                </div>
+                <div class="form-group">
+                  <label>检测结果</label>
+                  <select v-model="inspForm.result">
+                    <option value="合格">合格</option>
+                    <option value="不合格">不合格</option>
+                    <option value="待复检">待复检</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>缺陷类型</label>
+                  <select v-model="inspForm.defectType">
+                    <option value="">无</option>
+                    <option value="尺寸偏差">尺寸偏差</option>
+                    <option value="表面缺陷">表面缺陷</option>
+                    <option value="材料缺陷">材料缺陷</option>
+                    <option value="功能异常">功能异常</option>
+                    <option value="其他">其他</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>关联物料</label>
+                  <select v-model="inspForm.partId">
+                    <option value="">不关联</option>
+                    <option v-for="p in parts" :key="p.id" :value="p.id">{{ p.MaterialName }}</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>关联工序</label>
+                  <select v-model="inspForm.procedureId">
+                    <option value="">不关联</option>
+                    <option v-for="pr in procedures" :key="pr.id" :value="pr.id">{{ pr.ProcessName }}</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>备注</label>
+                  <input v-model="inspForm.remark" placeholder="备注信息" />
+                </div>
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button class="btn" @click="inspModalVisible = false">取 消</button>
+              <button class="btn btn-primary" :disabled="saving" @click="saveInspection">{{ saving ? '保存中…' : '保 存' }}</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 检测 删除确认 -->
+        <div class="modal-overlay" v-if="inspDeleteConfirm" @click.self="inspDeleteConfirm = false">
+          <div class="modal" style="max-width: 420px;">
+            <div class="modal-header">
+              <h3 class="modal-title">确认删除</h3>
+              <button class="modal-close" @click="inspDeleteConfirm = false">✕</button>
+            </div>
+            <div class="modal-body">
+              <div class="confirm-icon">⚠️</div>
+              <div class="confirm-text">确定要删除检测记录「<strong>{{ inspDeleteTarget?.inspectionName }}</strong>」吗？</div>
+            </div>
+            <div class="modal-footer">
+              <button class="btn" @click="inspDeleteConfirm = false">取 消</button>
+              <button class="btn btn-danger" :disabled="saving" @click="doDeleteInsp">确认删除</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== 生产工单管理 ==================== -->
+        <template v-if="activeModule === 'order'">
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">生产工单列表</h3>
+              <div class="card-actions">
+                <button class="btn btn-primary" :disabled="saving" @click="openOrderAdd">＋ 新增工单</button>
+              </div>
+            </div>
+            <div class="search-bar">
+              <div class="search-input">
+                <span class="search-icon">🔍</span>
+                <input v-model="orderSearch" placeholder="搜索工单名称、编号、状态…" />
+              </div>
+            </div>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>工单编号</th>
+                  <th>工单名称</th>
+                  <th>数量</th>
+                  <th>状态</th>
+                  <th>优先级</th>
+                  <th>开始日期</th>
+                  <th>截止日期</th>
+                  <th>关联工艺</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="item in pagedOrders" :key="item.id">
+                  <td>{{ item.orderId }}</td>
+                  <td>{{ item.orderName }}</td>
+                  <td>{{ item.quantity }}</td>
+                  <td>
+                    <span class="tag" :class="{
+                      'tag-blue': item.status === '待生产',
+                      'tag-orange': item.status === '生产中',
+                      'tag-green': item.status === '已完成',
+                      'tag-red': item.status === '已取消'
+                    }">{{ item.status }}</span>
+                  </td>
+                  <td>
+                    <span class="tag" :class="{
+                      'tag-red': item.priority === '紧急',
+                      'tag-orange': item.priority === '高',
+                      'tag-blue': item.priority === '普通',
+                    }">{{ item.priority }}</span>
+                  </td>
+                  <td>{{ item.startDate ? item.startDate.substring(0,10) : '' }}</td>
+                  <td>{{ item.endDate ? item.endDate.substring(0,10) : '' }}</td>
+                  <td>{{ item.planId ? getPlanName(item.planId) : '—' }}</td>
+                  <td>
+                    <button class="btn btn-sm btn-outline" @click="openOrderEdit(item)">编辑</button>
+                    <button class="btn btn-sm btn-danger" @click="confirmDeleteOrder(item)">删除</button>
+                  </td>
+                </tr>
+                <tr v-if="filteredOrders.length === 0"><td colspan="9" class="empty-row">暂无工单</td></tr>
+              </tbody>
+            </table>
+            <div class="pagination" v-if="orderTotalPages > 1">
+              <button class="btn btn-sm" :disabled="orderCurrentPage <= 1" @click="orderCurrentPage--">上一页</button>
+              <span class="page-info">{{ orderCurrentPage }} / {{ orderTotalPages }}</span>
+              <button class="btn btn-sm" :disabled="orderCurrentPage >= orderTotalPages" @click="orderCurrentPage++">下一页</button>
+            </div>
+          </div>
+        </template>
+
+        <!-- 工单 新增/编辑 弹窗 -->
+        <div class="modal-overlay" v-if="orderModalVisible" @click.self="orderModalVisible = false">
+          <div class="modal">
+            <div class="modal-header">
+              <h3 class="modal-title">{{ orderIsEdit ? '编辑工单' : '新增工单' }}</h3>
+              <button class="modal-close" @click="orderModalVisible = false">✕</button>
+            </div>
+            <div class="modal-body">
+              <div class="form-row">
+                <div class="form-group">
+                  <label>工单名称 <span class="required">*</span></label>
+                  <input v-model="orderForm.orderName" placeholder="请输入工单名称" />
+                </div>
+                <div class="form-group">
+                  <label>生产数量</label>
+                  <input type="number" v-model="orderForm.quantity" placeholder="请输入数量" />
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>状态</label>
+                  <select v-model="orderForm.status">
+                    <option value="待生产">待生产</option>
+                    <option value="生产中">生产中</option>
+                    <option value="已完成">已完成</option>
+                    <option value="已取消">已取消</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>优先级</label>
+                  <select v-model="orderForm.priority">
+                    <option value="普通">普通</option>
+                    <option value="高">高</option>
+                    <option value="紧急">紧急</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>开始日期</label>
+                  <input type="date" v-model="orderForm.startDate" />
+                </div>
+                <div class="form-group">
+                  <label>截止日期</label>
+                  <input type="date" v-model="orderForm.endDate" />
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>实际完成日期</label>
+                  <input type="date" v-model="orderForm.actualEndDate" />
+                </div>
+                <div class="form-group">
+                  <label>操作员</label>
+                  <input v-model="orderForm.operator" placeholder="请输入操作员" />
+                </div>
+              </div>
+              <div class="form-group">
+                <label>关联工艺路线</label>
+                <select v-model="orderForm.planId">
+                  <option value="">不关联</option>
+                  <option v-for="p in plans" :key="p.id" :value="p.id">{{ p.WorkingPlanName }}</option>
+                </select>
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button class="btn" @click="orderModalVisible = false">取 消</button>
+              <button class="btn btn-primary" :disabled="saving" @click="saveOrder">{{ saving ? '保存中…' : '保 存' }}</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 工单 删除确认 -->
+        <div class="modal-overlay" v-if="orderDeleteConfirm" @click.self="orderDeleteConfirm = false">
+          <div class="modal" style="max-width: 420px;">
+            <div class="modal-header">
+              <h3 class="modal-title">确认删除</h3>
+              <button class="modal-close" @click="orderDeleteConfirm = false">✕</button>
+            </div>
+            <div class="modal-body">
+              <div class="confirm-icon">⚠️</div>
+              <div class="confirm-text">确定要删除工单「<strong>{{ orderDeleteTarget?.orderName }}</strong>」吗？</div>
+            </div>
+            <div class="modal-footer">
+              <button class="btn" @click="orderDeleteConfirm = false">取 消</button>
+              <button class="btn btn-danger" :disabled="saving" @click="doDeleteOrder">确认删除</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== 设备维保管理 ==================== -->
+        <template v-if="activeModule === 'maintenance'">
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">设备维保记录</h3>
+              <div class="card-actions">
+                <button class="btn btn-primary" :disabled="saving" @click="openMtAdd">＋ 新增维保</button>
+              </div>
+            </div>
+            <div class="search-bar">
+              <div class="search-input">
+                <span class="search-icon">🔍</span>
+                <input v-model="mtSearch" placeholder="搜索维保类型、技术员、状态…" />
+              </div>
+            </div>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>维保编号</th>
+                  <th>维保类型</th>
+                  <th>关联设备</th>
+                  <th>维保日期</th>
+                  <th>下次维保</th>
+                  <th>技术员</th>
+                  <th>费用</th>
+                  <th>状态</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="item in pagedMaintenance" :key="item.id">
+                  <td>{{ item.maintenanceId }}</td>
+                  <td>{{ item.maintenanceType }}</td>
+                  <td>{{ item.equipmentId ? getEqName(item.equipmentId) : '—' }}</td>
+                  <td>{{ item.maintenanceDate ? item.maintenanceDate.substring(0,10) : '' }}</td>
+                  <td>{{ item.nextMaintenanceDate ? item.nextMaintenanceDate.substring(0,10) : '' }}</td>
+                  <td>{{ item.technician }}</td>
+                  <td>{{ item.cost || '—' }}</td>
+                  <td>
+                    <span class="tag" :class="{
+                      'tag-blue': item.status === '待执行',
+                      'tag-orange': item.status === '进行中',
+                      'tag-green': item.status === '已完成'
+                    }">{{ item.status }}</span>
+                  </td>
+                  <td>
+                    <button class="btn btn-sm btn-outline" @click="openMtEdit(item)">编辑</button>
+                    <button class="btn btn-sm btn-danger" @click="confirmDeleteMt(item)">删除</button>
+                  </td>
+                </tr>
+                <tr v-if="filteredMaintenance.length === 0"><td colspan="9" class="empty-row">暂无维保记录</td></tr>
+              </tbody>
+            </table>
+            <div class="pagination" v-if="mtTotalPages > 1">
+              <button class="btn btn-sm" :disabled="mtCurrentPage <= 1" @click="mtCurrentPage--">上一页</button>
+              <span class="page-info">{{ mtCurrentPage }} / {{ mtTotalPages }}</span>
+              <button class="btn btn-sm" :disabled="mtCurrentPage >= mtTotalPages" @click="mtCurrentPage++">下一页</button>
+            </div>
+          </div>
+        </template>
+
+        <!-- 维保 新增/编辑 弹窗 -->
+        <div class="modal-overlay" v-if="mtModalVisible" @click.self="mtModalVisible = false">
+          <div class="modal">
+            <div class="modal-header">
+              <h3 class="modal-title">{{ mtIsEdit ? '编辑维保记录' : '新增维保记录' }}</h3>
+              <button class="modal-close" @click="mtModalVisible = false">✕</button>
+            </div>
+            <div class="modal-body">
+              <div class="form-row">
+                <div class="form-group">
+                  <label>维保类型 <span class="required">*</span></label>
+                  <select v-model="mtForm.maintenanceType">
+                    <option value="日常保养">日常保养</option>
+                    <option value="定期检修">定期检修</option>
+                    <option value="故障维修">故障维修</option>
+                    <option value="大修">大修</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>关联设备</label>
+                  <select v-model="mtForm.equipmentId">
+                    <option value="">不关联</option>
+                    <option v-for="eq in equipments" :key="eq.id" :value="eq.id">{{ eq.equipmentname }}</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>维保日期</label>
+                  <input type="date" v-model="mtForm.maintenanceDate" />
+                </div>
+                <div class="form-group">
+                  <label>下次维保日期</label>
+                  <input type="date" v-model="mtForm.nextMaintenanceDate" />
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>技术员</label>
+                  <input v-model="mtForm.technician" placeholder="请输入技术员" />
+                </div>
+                <div class="form-group">
+                  <label>费用</label>
+                  <input type="number" v-model="mtForm.cost" placeholder="请输入费用" />
+                </div>
+              </div>
+              <div class="form-group">
+                <label>状态</label>
+                <select v-model="mtForm.status">
+                  <option value="待执行">待执行</option>
+                  <option value="进行中">进行中</option>
+                  <option value="已完成">已完成</option>
+                </select>
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button class="btn" @click="mtModalVisible = false">取 消</button>
+              <button class="btn btn-primary" :disabled="saving" @click="saveMaintenance">{{ saving ? '保存中…' : '保 存' }}</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 维保 删除确认 -->
+        <div class="modal-overlay" v-if="mtDeleteConfirm" @click.self="mtDeleteConfirm = false">
+          <div class="modal" style="max-width: 420px;">
+            <div class="modal-header">
+              <h3 class="modal-title">确认删除</h3>
+              <button class="modal-close" @click="mtDeleteConfirm = false">✕</button>
+            </div>
+            <div class="modal-body">
+              <div class="confirm-icon">⚠️</div>
+              <div class="confirm-text">确定要删除维保记录 #{{ mtDeleteTarget?.maintenanceId }} 吗？</div>
+            </div>
+            <div class="modal-footer">
+              <button class="btn" @click="mtDeleteConfirm = false">取 消</button>
+              <button class="btn btn-danger" :disabled="saving" @click="doDeleteMt">确认删除</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== 出入库管理 ==================== -->
+        <template v-if="activeModule === 'stock'">
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">出入库记录</h3>
+              <div class="card-actions">
+                <button class="btn btn-primary" :disabled="saving" @click="openStockAdd">＋ 新增记录</button>
+              </div>
+            </div>
+            <div class="search-bar">
+              <div class="search-input">
+                <span class="search-icon">🔍</span>
+                <input v-model="stockSearch" placeholder="搜索记录类型、操作员、备注…" />
+              </div>
+            </div>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>记录编号</th>
+                  <th>类型</th>
+                  <th>数量</th>
+                  <th>操作日期</th>
+                  <th>操作员</th>
+                  <th>备注</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="item in pagedStock" :key="item.id">
+                  <td>{{ item.stockRecordId }}</td>
+                  <td>
+                    <span class="tag" :class="item.recordType === '入库' ? 'tag-green' : 'tag-orange'">{{ item.recordType }}</span>
+                  </td>
+                  <td>{{ item.quantity }}</td>
+                  <td>{{ item.recordDate ? item.recordDate.substring(0,10) : '' }}</td>
+                  <td>{{ item.operator }}</td>
+                  <td>{{ item.remark || '—' }}</td>
+                  <td>
+                    <button class="btn btn-sm btn-outline" @click="openStockEdit(item)">编辑</button>
+                    <button class="btn btn-sm btn-danger" @click="confirmDeleteStock(item)">删除</button>
+                  </td>
+                </tr>
+                <tr v-if="filteredStock.length === 0"><td colspan="7" class="empty-row">暂无出入库记录</td></tr>
+              </tbody>
+            </table>
+            <div class="pagination" v-if="stockTotalPages > 1">
+              <button class="btn btn-sm" :disabled="stockCurrentPage <= 1" @click="stockCurrentPage--">上一页</button>
+              <span class="page-info">{{ stockCurrentPage }} / {{ stockTotalPages }}</span>
+              <button class="btn btn-sm" :disabled="stockCurrentPage >= stockTotalPages" @click="stockCurrentPage++">下一页</button>
+            </div>
+          </div>
+        </template>
+
+        <!-- 出入库 新增/编辑 弹窗 -->
+        <div class="modal-overlay" v-if="stockModalVisible" @click.self="stockModalVisible = false">
+          <div class="modal">
+            <div class="modal-header">
+              <h3 class="modal-title">{{ stockIsEdit ? '编辑出入库记录' : '新增出入库记录' }}</h3>
+              <button class="modal-close" @click="stockModalVisible = false">✕</button>
+            </div>
+            <div class="modal-body">
+              <div class="form-row">
+                <div class="form-group">
+                  <label>记录类型 <span class="required">*</span></label>
+                  <select v-model="stockForm.recordType">
+                    <option value="入库">入库</option>
+                    <option value="出库">出库</option>
+                    <option value="退货">退货</option>
+                    <option value="报废">报废</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>数量 <span class="required">*</span></label>
+                  <input type="number" v-model="stockForm.quantity" placeholder="请输入数量" />
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>操作日期</label>
+                  <input type="date" v-model="stockForm.recordDate" />
+                </div>
+                <div class="form-group">
+                  <label>操作员</label>
+                  <input v-model="stockForm.operator" placeholder="请输入操作员" />
+                </div>
+              </div>
+              <div class="form-group">
+                <label>备注</label>
+                <input v-model="stockForm.remark" placeholder="备注信息（可填写关联物料名称等）" />
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button class="btn" @click="stockModalVisible = false">取 消</button>
+              <button class="btn btn-primary" :disabled="saving" @click="saveStock">{{ saving ? '保存中…' : '保 存' }}</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 出入库 删除确认 -->
+        <div class="modal-overlay" v-if="stockDeleteConfirm" @click.self="stockDeleteConfirm = false">
+          <div class="modal" style="max-width: 420px;">
+            <div class="modal-header">
+              <h3 class="modal-title">确认删除</h3>
+              <button class="modal-close" @click="stockDeleteConfirm = false">✕</button>
+            </div>
+            <div class="modal-body">
+              <div class="confirm-icon">⚠️</div>
+              <div class="confirm-text">确定要删除出入库记录 #{{ stockDeleteTarget?.stockRecordId }} 吗？</div>
+            </div>
+            <div class="modal-footer">
+              <button class="btn" @click="stockDeleteConfirm = false">取 消</button>
+              <button class="btn btn-danger" :disabled="saving" @click="doDeleteStock">确认删除</button>
             </div>
           </div>
         </div>
 
       </div> <!-- end content-area -->
+        <template v-if="activeModule === 'baseConfig'">
+          <div class="card">
+            <div class="card-header">
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button class="btn" :class="configTab === 'currency' ? 'btn-primary' : 'btn-outline'" @click="configTab = 'currency'">💱 货币</button>
+                <button class="btn" :class="configTab === 'unit' ? 'btn-primary' : 'btn-outline'" @click="configTab = 'unit'">📏 计量单位</button>
+                <button class="btn" :class="configTab === 'region' ? 'btn-primary' : 'btn-outline'" @click="configTab = 'region'">🌍 区域</button>
+                <button class="btn" :class="configTab === 'materialType' ? 'btn-primary' : 'btn-outline'" @click="configTab = 'materialType'">🏷️ 物料类型</button>
+              </div>
+              <div class="card-actions">
+                <button class="btn btn-primary" @click="openCfgAdd">＋ 新增</button>
+              </div>
+            </div>
+            <div class="search-bar">
+              <div class="search-input">
+                <span class="search-icon">🔍</span>
+                <input v-model="cfgSearch" placeholder="搜索编码、名称...">
+              </div>
+              <span style="color: #909399; font-size: 13px;">共 {{ filteredConfigData.length }} 条记录</span>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>编码</th>
+                    <th>名称</th>
+                    <th v-if="configTab === 'currency'">符号</th>
+                    <th v-if="configTab === 'unit'">类型</th>
+                    <th v-if="configTab === 'region'">层级</th>
+                    <th v-if="configTab === 'materialType'">描述</th>
+                    <th>操作</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="item in filteredConfigData" :key="item.id">
+                    <td>{{ item.id }}</td>
+                    <td><span class="tag tag-blue">{{ item.code }}</span></td>
+                    <td>{{ item.name }}</td>
+                    <td v-if="configTab === 'currency'">{{ item.symbol }}</td>
+                    <td v-if="configTab === 'unit'">{{ item.type }}</td>
+                    <td v-if="configTab === 'region'">{{ item.level }}</td>
+                    <td v-if="configTab === 'materialType'">{{ item.description }}</td>
+                    <td>
+                      <button class="btn btn-text btn-small" @click="openCfgEdit(item)">✏️ 编辑</button>
+                      <button class="btn btn-text btn-small" style="color: #ff4d4f;" @click="confirmDeleteCfg(item)">🗑️ 删除</button>
+                    </td>
+                  </tr>
+                  <tr v-if="filteredConfigData.length === 0">
+                    <td :colspan="4">
+                      <div class="empty-state">
+                        <div class="empty-icon">⚙️</div>
+                        <div class="empty-text">暂无配置数据，请点击"新增"添加</div>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div style="padding: 12px 16px; background: #f0f5ff; border-radius: 0 0 8px 8px; font-size: 13px; color: #666;">
+              💡 <strong>数据治理说明：</strong>基础配置数据是系统的"统一语言"。物料的成本货币、重量单位等都通过外键关联这些配置表，禁止硬编码，确保数据一致性。
+            </div>
+          </div>
+        </template>
+
+        <!-- 基础配置 编辑弹窗 -->
+        <div class="modal-overlay" v-if="cfgModalVisible" @click.self="cfgModalVisible = false">
+          <div class="modal">
+            <div class="modal-header">
+              <h3 class="modal-title">{{ cfgIsEdit ? '编辑' : '新增' }}{{ configTab === 'currency' ? '货币' : configTab === 'unit' ? '计量单位' : configTab === 'region' ? '区域' : '物料类型' }}</h3>
+              <button class="modal-close" @click="cfgModalVisible = false">✕</button>
+            </div>
+            <div class="modal-body">
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">编码 <span class="required">*</span></label>
+                  <input class="form-control" v-model="cfgForm.code" :placeholder="configTab === 'currency' ? '如 CNY' : configTab === 'unit' ? '如 PCS' : configTab === 'region' ? '如 CN-SH' : '如 RAW'">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">名称 <span class="required">*</span></label>
+                  <input class="form-control" v-model="cfgForm.name" :placeholder="configTab === 'currency' ? '如 人民币' : configTab === 'unit' ? '如 件' : configTab === 'region' ? '如 上海' : '如 原材料'">
+                </div>
+              </div>
+              <div class="form-group" v-if="configTab === 'currency'">
+                <label class="form-label">符号</label>
+                <input class="form-control" v-model="cfgForm.symbol" placeholder="如 ¥">
+              </div>
+              <div class="form-group" v-if="configTab === 'unit'">
+                <label class="form-label">类型</label>
+                <select class="form-control" v-model="cfgForm.type">
+                  <option value="">请选择</option>
+                  <option value="数量">数量</option>
+                  <option value="重量">重量</option>
+                  <option value="长度">长度</option>
+                  <option value="体积">体积</option>
+                  <option value="面积">面积</option>
+                </select>
+              </div>
+              <div class="form-group" v-if="configTab === 'region'">
+                <label class="form-label">层级</label>
+                <select class="form-control" v-model="cfgForm.level">
+                  <option value="">请选择</option>
+                  <option value="国家">国家</option>
+                  <option value="省份">省份</option>
+                  <option value="城市">城市</option>
+                  <option value="区县">区县</option>
+                </select>
+              </div>
+              <div class="form-group" v-if="configTab === 'materialType'">
+                <label class="form-label">描述</label>
+                <input class="form-control" v-model="cfgForm.description" placeholder="如 未经加工的原始材料">
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button class="btn" @click="cfgModalVisible = false">取 消</button>
+              <button class="btn btn-primary" :disabled="saving" @click="saveCfg">{{ saving ? '保存中…' : '保 存' }}</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 基础配置 删除确认 -->
+        <div class="modal-overlay" v-if="cfgDeleteConfirm" @click.self="cfgDeleteConfirm = false">
+          <div class="modal" style="max-width: 420px;">
+            <div class="modal-header">
+              <h3 class="modal-title">确认删除</h3>
+              <button class="modal-close" @click="cfgDeleteConfirm = false">✕</button>
+            </div>
+            <div class="modal-body">
+              <div class="confirm-icon">⚠️</div>
+              <div class="confirm-text">确定要删除 {{ cfgDeleteTarget?.name }} ({{ cfgDeleteTarget?.code }}) 吗？<br><small style="color:#ff4d4f;">删除基础配置数据可能影响已关联的业务数据。</small></div>
+            </div>
+            <div class="modal-footer">
+              <button class="btn" @click="cfgDeleteConfirm = false">取 消</button>
+              <button class="btn btn-danger" :disabled="saving" @click="doDeleteCfg">确认删除</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== 成本分析 ==================== -->
+        <template v-if="activeModule === 'cost'">
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">零件成本总览</h3>
+              <div class="card-actions">
+                <button class="btn btn-primary" @click="openCostAdd">＋ 录入/编辑成本</button>
+              </div>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>零件</th>
+                    <th>材料成本</th>
+                    <th>制造成本</th>
+                    <th>间接费用</th>
+                    <th>总成本</th>
+                    <th>货币</th>
+                    <th>成本构成</th>
+                    <th>操作</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="c in costItems" :key="c.id">
+                    <td><strong>{{ c.partName || '零件#' + c.partId }}</strong></td>
+                    <td>{{ getCurrencySymbol(c.currencyId) }}{{ (c.materialCost || 0).toFixed(2) }}</td>
+                    <td>{{ getCurrencySymbol(c.currencyId) }}{{ (c.manufacturingCost || 0).toFixed(2) }}</td>
+                    <td>{{ getCurrencySymbol(c.currencyId) }}{{ (c.overheadCost || 0).toFixed(2) }}</td>
+                    <td><strong style="color: #1890ff;">{{ getCurrencySymbol(c.currencyId) }}{{ (c.totalCost || 0).toFixed(2) }}</strong></td>
+                    <td>{{ c.currencyName || '-' }}</td>
+                    <td style="width: 200px;">
+                      <div style="display:flex; height:20px; border-radius:4px; overflow:hidden; background:#f0f0f0;">
+                        <div :style="{ width: ((c.materialCost||0) / (c.totalCost||1) * 100) + '%', background: '#1890ff' }" :title="'材料: ' + ((c.materialCost||0) / (c.totalCost||1) * 100).toFixed(1) + '%'"></div>
+                        <div :style="{ width: ((c.manufacturingCost||0) / (c.totalCost||1) * 100) + '%', background: '#52c41a' }" :title="'制造: ' + ((c.manufacturingCost||0) / (c.totalCost||1) * 100).toFixed(1) + '%'"></div>
+                        <div :style="{ width: ((c.overheadCost||0) / (c.totalCost||1) * 100) + '%', background: '#faad14' }" :title="'间接: ' + ((c.overheadCost||0) / (c.totalCost||1) * 100).toFixed(1) + '%'"></div>
+                      </div>
+                      <div style="display:flex; justify-content:space-between; font-size:11px; color:#999; margin-top:2px;">
+                        <span style="color:#1890ff;">材料{{ ((c.materialCost||0) / (c.totalCost||1) * 100).toFixed(0) }}%</span>
+                        <span style="color:#52c41a;">制造{{ ((c.manufacturingCost||0) / (c.totalCost||1) * 100).toFixed(0) }}%</span>
+                        <span style="color:#faad14;">间接{{ ((c.overheadCost||0) / (c.totalCost||1) * 100).toFixed(0) }}%</span>
+                      </div>
+                    </td>
+                    <td>
+                      <button class="btn btn-text btn-small" @click="viewCostDetail(c)">📊 详情</button>
+                    </td>
+                  </tr>
+                  <tr v-if="costItems.length === 0">
+                    <td colspan="8">
+                      <div class="empty-state">
+                        <div class="empty-icon">💰</div>
+                        <div class="empty-text">暂无成本数据</div>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div style="padding: 12px 16px; background: #f0f5ff; border-radius: 0 0 8px 8px; font-size: 13px; color: #666;">
+              💡 <strong>报告数据说明：</strong>成本计算结果是典型的"报告数据"，用于支持定价、成本优化等业务决策。其计算逻辑和数据来源清晰、可追溯。
+            </div>
+          </div>
+
+          <!-- 快速计算区域 -->
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">⚡ 快速成本计算</h3>
+            </div>
+            <div style="padding: 16px;">
+              <p style="color:#666; margin-bottom:12px;">选择零件，系统将根据库存数量和预设规则自动计算材料、制造和间接成本：</p>
+              <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                <button class="btn btn-outline" v-for="p in parts" :key="p.id" @click="autoCalculateCost(p.id)" :disabled="saving">
+                  {{ p.MaterialName }} ({{ p.MaterialId }})
+                </button>
+              </div>
+              <div v-if="parts.length === 0" style="color:#999; padding:12px;">暂无零件，请先在"物料与BOM"模块中添加零件。</div>
+            </div>
+          </div>
+        </template>
+
+        <!-- 成本录入弹窗 -->
+        <div class="modal-overlay" v-if="costModalVisible" @click.self="costModalVisible = false">
+          <div class="modal">
+            <div class="modal-header">
+              <h3 class="modal-title">录入/编辑成本项</h3>
+              <button class="modal-close" @click="costModalVisible = false">✕</button>
+            </div>
+            <div class="modal-body">
+              <div class="form-group">
+                <label class="form-label">零件 <span class="required">*</span></label>
+                <select class="form-control" v-model="costForm.partId">
+                  <option value="">请选择零件</option>
+                  <option v-for="p in parts" :key="p.id" :value="p.id">{{ p.MaterialName }} ({{ p.MaterialId }})</option>
+                </select>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">材料成本</label>
+                  <input class="form-control" type="number" step="0.01" v-model.number="costForm.materialCost" placeholder="0.00">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">制造成本</label>
+                  <input class="form-control" type="number" step="0.01" v-model.number="costForm.manufacturingCost" placeholder="0.00">
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">间接费用</label>
+                  <input class="form-control" type="number" step="0.01" v-model.number="costForm.overheadCost" placeholder="0.00">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">货币</label>
+                  <select class="form-control" v-model="costForm.currencyId">
+                    <option value="">请选择货币</option>
+                    <option v-for="c in currencies" :key="c.id" :value="c.id">{{ c.name }} ({{ c.symbol }})</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">备注</label>
+                <input class="form-control" v-model="costForm.remark" placeholder="备注说明">
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button class="btn" @click="costModalVisible = false">取 消</button>
+              <button class="btn btn-primary" :disabled="saving" @click="saveCostItem">{{ saving ? '保存中…' : '保 存' }}</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 成本详情弹窗 -->
+        <div class="modal-overlay" v-if="costDetailVisible" @click.self="costDetailVisible = false">
+          <div class="modal">
+            <div class="modal-header">
+              <h3 class="modal-title">📊 成本构成详情 — {{ costDetailData?.partName }}</h3>
+              <button class="modal-close" @click="costDetailVisible = false">✕</button>
+            </div>
+            <div class="modal-body" v-if="costDetailData">
+              <div style="display:flex; gap:24px; flex-wrap:wrap;">
+                <!-- 饼图（CSS模拟） -->
+                <div style="flex:1; min-width:220px;">
+                  <h4 style="margin-bottom:12px;">成本分布</h4>
+                  <div style="position:relative; width:180px; height:180px; margin:0 auto;">
+                    <svg viewBox="0 0 36 36" style="width:180px; height:180px; transform:rotate(-90deg);">
+                      <circle cx="18" cy="18" r="15.9155" fill="none" stroke="#1890ff" stroke-width="3.5"
+                        :stroke-dasharray="((costDetailData.materialCost||0) / (costDetailData.totalCost||1) * 100) + ' ' + (100 - (costDetailData.materialCost||0) / (costDetailData.totalCost||1) * 100)"
+                        stroke-dashoffset="0"/>
+                      <circle cx="18" cy="18" r="15.9155" fill="none" stroke="#52c41a" stroke-width="3.5"
+                        :stroke-dasharray="((costDetailData.manufacturingCost||0) / (costDetailData.totalCost||1) * 100) + ' ' + (100 - (costDetailData.manufacturingCost||0) / (costDetailData.totalCost||1) * 100)"
+                        :stroke-dashoffset="'-' + ((costDetailData.materialCost||0) / (costDetailData.totalCost||1) * 100)"/>
+                      <circle cx="18" cy="18" r="15.9155" fill="none" stroke="#faad14" stroke-width="3.5"
+                        :stroke-dasharray="((costDetailData.overheadCost||0) / (costDetailData.totalCost||1) * 100) + ' ' + (100 - (costDetailData.overheadCost||0) / (costDetailData.totalCost||1) * 100)"
+                        :stroke-dashoffset="'-' + (((costDetailData.materialCost||0) + (costDetailData.manufacturingCost||0)) / (costDetailData.totalCost||1) * 100)"/>
+                    </svg>
+                    <div style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); text-align:center;">
+                      <div style="font-size:18px; font-weight:bold; color:#1890ff;">{{ getCurrencySymbol(costDetailData.currencyId) }}{{ (costDetailData.totalCost||0).toFixed(2) }}</div>
+                      <div style="font-size:11px; color:#999;">总成本</div>
+                    </div>
+                  </div>
+                </div>
+                <!-- 明细列表 -->
+                <div style="flex:1; min-width:220px;">
+                  <h4 style="margin-bottom:12px;">明细数据</h4>
+                  <div style="display:flex; flex-direction:column; gap:12px;">
+                    <div style="display:flex; align-items:center; gap:8px;">
+                      <div style="width:14px; height:14px; border-radius:3px; background:#1890ff;"></div>
+                      <span>材料成本</span>
+                      <strong style="margin-left:auto;">{{ getCurrencySymbol(costDetailData.currencyId) }}{{ (costDetailData.materialCost||0).toFixed(2) }}</strong>
+                      <span class="tag tag-blue">{{ ((costDetailData.materialCost||0) / (costDetailData.totalCost||1) * 100).toFixed(1) }}%</span>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:8px;">
+                      <div style="width:14px; height:14px; border-radius:3px; background:#52c41a;"></div>
+                      <span>制造成本</span>
+                      <strong style="margin-left:auto;">{{ getCurrencySymbol(costDetailData.currencyId) }}{{ (costDetailData.manufacturingCost||0).toFixed(2) }}</strong>
+                      <span class="tag tag-green">{{ ((costDetailData.manufacturingCost||0) / (costDetailData.totalCost||1) * 100).toFixed(1) }}%</span>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:8px;">
+                      <div style="width:14px; height:14px; border-radius:3px; background:#faad14;"></div>
+                      <span>间接费用</span>
+                      <strong style="margin-left:auto;">{{ getCurrencySymbol(costDetailData.currencyId) }}{{ (costDetailData.overheadCost||0).toFixed(2) }}</strong>
+                      <span class="tag" style="background:#fff7e6; color:#d46b08;">{{ ((costDetailData.overheadCost||0) / (costDetailData.totalCost||1) * 100).toFixed(1) }}%</span>
+                    </div>
+                    <hr style="border:none; border-top:1px dashed #e8e8e8;">
+                    <div style="display:flex; align-items:center; gap:8px;">
+                      <div style="width:14px; height:14px;"></div>
+                      <strong>总成本</strong>
+                      <strong style="margin-left:auto; font-size:18px; color:#1890ff;">{{ getCurrencySymbol(costDetailData.currencyId) }}{{ (costDetailData.totalCost||0).toFixed(2) }}</strong>
+                    </div>
+                  </div>
+                  <div v-if="costDetailData.remark" style="margin-top:12px; padding:8px; background:#fafafa; border-radius:4px; font-size:13px; color:#666;">
+                    📝 {{ costDetailData.remark }}
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button class="btn btn-primary" @click="costDetailVisible = false">关 闭</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== 数据地图（元数据字典） ==================== -->
+        <template v-if="activeModule === 'metadata'">
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">📖 系统数据字典</h3>
+            </div>
+            <div style="padding: 12px 16px; background: #f0f5ff; font-size: 13px; color: #666;">
+              💡 <strong>元数据管理说明：</strong>元数据让系统内的数据"找得到、读得懂"。以下字典记录了每张表的名称、描述、字段定义、数据类型及主外键信息，模拟华为"数据地图"的核心价值。
+            </div>
+            <div style="padding:16px;">
+              <div v-for="table in metadataTables" :key="table.tableName" style="margin-bottom:8px; border:1px solid #e8e8e8; border-radius:8px; overflow:hidden;">
+                <div @click="toggleMetaTable(table.tableName)" style="padding:12px 16px; cursor:pointer; display:flex; align-items:center; gap:8px; background:#fafafa;" :style="metaExpandedTable === table.tableName ? 'background:#e6f7ff;' : ''">
+                  <span style="font-size:12px;">{{ metaExpandedTable === table.tableName ? '▼' : '▶' }}</span>
+                  <strong>{{ table.tableName }}</strong>
+                  <span style="color:#666;">— {{ table.tableDesc }}</span>
+                  <span class="tag tag-blue" style="margin-left:auto;">{{ table.fields.length }} 个字段</span>
+                </div>
+                <div v-if="metaExpandedTable === table.tableName">
+                  <div style="padding:8px 16px; background:#f6f8fa; font-size:13px; color:#666;">
+                    {{ table.comment }}
+                  </div>
+                  <table class="data-table" style="margin:0;">
+                    <thead>
+                      <tr>
+                        <th>字段名</th>
+                        <th>数据类型</th>
+                        <th>描述</th>
+                        <th>主键</th>
+                        <th>外键</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr v-for="f in table.fields" :key="f.name">
+                        <td><code style="background:#f0f0f0; padding:2px 6px; border-radius:3px;">{{ f.name }}</code></td>
+                        <td><span class="tag" style="background:#f0f5ff; color:#1890ff;">{{ f.type }}</span></td>
+                        <td>{{ f.description }}</td>
+                        <td><span v-if="f.isPrimaryKey" class="tag tag-blue">🔑 PK</span></td>
+                        <td><span v-if="f.isForeignKey" class="tag tag-green">🔗 FK</span></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <div v-if="metadataTables.length === 0" class="empty-state">
+                <div class="empty-icon">📖</div>
+                <div class="empty-text">元数据加载中…</div>
+              </div>
+            </div>
+          </div>
+        </template>
+
+      </div> <!-- end content-area -->
     </div> <!-- end main-content -->
   </div> <!-- end app-container -->
 
-  <!-- 全局通知 -->
-  <div class="toast-container">
-    <div class="toast" v-for="t in toasts" :key="t.id" :class="'toast-' + t.type">
-      <span v-if="t.type==='success'">✅</span>
-      <span v-if="t.type==='error'">❌</span>
-      <span v-if="t.type==='warning'">⚠️</span>
-      <span v-if="t.type==='info'">ℹ️</span>
-      {{ t.msg }}
-    </div>
-  </div>
-</div>
+</div> <!-- end #app -->
+
+<!-- 全局通知（纯 DOM，不依赖 Vue 挂载范围）-->
+<div class="toast-container" id="toast-root"></div>
 
 <!-- Vue 3 CDN -->
-<script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+<script src="js/vue.global.prod.js"></script>
 <!-- 数据存储（HTTP API 适配层，连接 Spring Boot 后端） -->
 <script src="js/api-store.js"></script>
 <!-- 应用逻辑 -->
